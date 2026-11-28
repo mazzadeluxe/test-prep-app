@@ -1,0 +1,2607 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>定期テスト突破！中3ナビ</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <!-- 【新規】検索エンジン防止 -->
+  <meta name="robots" content="noindex,nofollow">
+
+  <!-- Firebase SDK (v11.6.1) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, collection, getDocs, deleteDoc, query, where, onSnapshot, addDoc, orderBy } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = 'chusan-navi-app';
+    // ご提示いただいたFirebase設定
+    const firebaseConfig = {
+      apiKey: "AIzaSyDf2_te0atlBQNSPu8fS4zt3KMeHAzgW74",
+      authDomain: "test-prep-app-7d1fe.firebaseapp.com",
+      projectId: "test-prep-app-7d1fe",
+      storageBucket: "test-prep-app-7d1fe.firebasestorage.app",
+      messagingSenderId: "762482946733",
+      appId: "1:762482946733:web:da97907b542ea70b4c4c24"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // グローバルにFirebase関数を登録（is not a function エラー対策）
+    window.fbAuth = auth; window.fbDb = db; window.fbAppId = appId;
+    window.signInWithEmailAndPassword = signInWithEmailAndPassword;
+    window.createUserWithEmailAndPassword = createUserWithEmailAndPassword;
+    window.onAuthStateChanged = onAuthStateChanged; window.signOut = signOut;
+    window.doc = doc; window.getDoc = getDoc; window.setDoc = setDoc;
+    window.collection = collection; window.getDocs = getDocs; window.deleteDoc = deleteDoc;
+    window.query = query; window.where = where;
+    window.onSnapshot = onSnapshot; window.addDoc = addDoc; window.orderBy = orderBy;
+    window.dispatchEvent(new Event('firebaseLoaded'));
+  </script>
+
+  <!-- PWA Dynamic Setup -->
+  <script>
+    const manifest = {
+      name: "中3定期テストナビ", short_name: "中3ナビ", start_url: ".", display: "standalone",
+      background_color: "#f0f9ff", theme_color: "#2563eb",
+      icons: [{ src: "https://placehold.co/192x192/2563eb/ffffff?text=Navi", sizes: "192x192", type: "image/png" }]
+    };
+    const manifestBlob = new Blob([JSON.stringify(manifest)], {type: 'application/json'});
+    document.head.insertAdjacentHTML('beforeend', `<link rel="manifest" href="${URL.createObjectURL(manifestBlob)}">`);
+  </script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap');
+    body { font-family: 'Zen Maru Gothic', sans-serif; background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%); min-height: 100vh; }
+    .glass-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.8); }
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
+    @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    .toast-enter { animation: slideInRight 0.3s ease-out forwards; }
+    .avatar-option { cursor: pointer; border: 2px solid transparent; transition: all 0.2s; }
+    .avatar-option.selected { border-color: #3b82f6; transform: scale(1.1); }
+    .pie-chart { border-radius: 50%; display: flex; align-items: center; justify-content: center; position: relative; }
+    .pie-chart::after { content: ''; position: absolute; width: 75%; height: 75%; background-color: white; border-radius: 50%; }
+    .pie-chart-text { position: absolute; z-index: 10; font-weight: 900; color: #1e293b; }
+    /* チャット吹き出し用 */
+    .chat-bubble-me { background-color: #dcf8c6; border-radius: 15px 15px 0 15px; padding: 10px; margin-bottom: 10px; max-width: 80%; align-self: flex-end; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+    .chat-bubble-ai { background-color: #ffffff; border-radius: 15px 15px 15px 0; padding: 10px; margin-bottom: 10px; max-width: 80%; align-self: flex-start; box-shadow: 0 1px 2px rgba(0,0,0,0.1); border: 1px solid #e2e8f0; }
+    /* --- ダークモード用の王道スタイル --- */
+    html.dark body { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #f8fafc; }
+    html.dark .text-slate-800, html.dark .text-slate-700, html.dark .text-slate-600 { color: #f8fafc !important; }
+    html.dark .text-slate-500, html.dark .text-slate-400 { color: #94a3b8 !important; }
+    html.dark .bg-white, html.dark .glass-card { background: rgba(30, 41, 59, 0.95) !important; border-color: rgba(255, 255, 255, 0.1) !important; }
+    html.dark .bg-slate-50, html.dark .bg-slate-100, html.dark .bg-slate-200 { background-color: #0f172a !important; border-color: #334155 !important; }
+    html.dark .border, html.dark .border-b, html.dark .border-t { border-color: #334155 !important; }
+    /* タブやヘッダーの調整 */
+    html.dark #mainHeader { background-color: #1e293b !important; border-bottom: 1px solid #334155; }
+    html.dark .tab-btn.bg-white { background-color: #1e293b !important; color: #cbd5e1 !important; }
+    html.dark .tab-btn.bg-blue-600 { background-color: #4f46e5 !important; color: #ffffff !important; }
+    /* モーダル背景色等の調整 */
+    html.dark .bg-\[\#f0f2f5\], html.dark .bg-\[\#e5ddd5\] { background-color: #0f172a !important; }
+    /* 入力フォームの調整 */
+    html.dark input, html.dark select, html.dark textarea { background-color: #0f172a !important; color: #f8fafc !important; border-color: #334155 !important; }
+    /* 入力フォームの調整 */
+    html.dark input, html.dark select, html.dark textarea { background-color: #0f172a !important; color: #f8fafc !important; border-color: #334155 !important; }
+    /* --- 追加：ダークモード用 お知らせ＆ランキングの特別調整 --- */
+    html.dark .bg-yellow-100, 
+    html.dark .bg-gradient-to-r.from-yellow-100.to-amber-100 {
+      background: rgba(66, 32, 6, 0.6) !important; /* 背景を暗いブラウン/琥珀色系に */
+      border-color: rgba(251, 191, 36, 0.3) !important;
+    }
+    html.dark .text-yellow-800,
+    html.dark .text-yellow-600,
+    html.dark .text-amber-700 {
+      color: #fde047 !important; /* 文字を明るい黄色にして見やすく */
+    }
+  </style>
+</head>
+<body class="text-slate-800 pb-20 overflow-x-hidden">
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-[9999] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Auth Screen -->
+  <div id="authScreen" class="fixed inset-0 bg-slate-900 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-8 max-w-sm w-full shadow-2xl">
+      <h1 class="text-2xl font-black text-center mb-6 text-blue-600"><i class="fa-solid fa-graduation-cap"></i> 中3ナビ</h1>
+      <div class="space-y-4">
+        <input type="email" id="authEmail" class="w-full p-3 border rounded-xl bg-slate-50" placeholder="メールアドレス">
+        <input type="password" id="authPassword" class="w-full p-3 border rounded-xl bg-slate-50" placeholder="パスワード (6文字以上)">
+        <input type="text" id="authName" class="w-full p-3 border rounded-xl bg-slate-50 hidden" placeholder="ニックネーム (新規登録時)">
+        <button onclick="handleAuth(false)" id="loginBtn" class="w-full bg-blue-600 text-white py-3 rounded-xl font-bold hover:bg-blue-700 transition">ログイン</button>
+        <button onclick="toggleSignup()" id="toggleSignupBtn" class="w-full text-xs text-blue-600 font-bold mt-2">新規登録はこちら</button>
+        <button onclick="handleAuth(true)" id="signupBtn" class="w-full bg-emerald-600 text-white py-3 rounded-xl font-bold hidden hover:bg-emerald-700 transition">登録して始める</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="bg-blue-600 text-white shadow-md sticky top-0 z-40 hidden" id="mainHeader">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
+      <h1 class="text-lg font-black flex items-center gap-2">
+        <i class="fa-solid fa-graduation-cap text-yellow-300"></i> 中3ナビ Pro
+      </h1>
+      <div class="flex gap-2 items-center">
+        <span id="heartBadge" class="bg-pink-600 text-white text-[12px] font-bold px-3 py-1 rounded-full flex items-center shadow-sm border border-pink-400"><i class="fa-solid fa-heart text-pink-200 mr-1"></i><span id="dispHeartsHeader">5</span></span>
+        <span id="gemBadge" class="bg-purple-600 text-white text-[12px] font-bold px-3 py-1 rounded-full flex items-center shadow-sm border border-purple-400"><i class="fa-regular fa-gem text-purple-200 mr-1"></i><span id="dispGemsHeader">0</span></span>
+        
+        <!-- 【新規】チャットボット起動ボタン -->
+        <button onclick="openModal('modalChatbot')" class="bg-white/20 p-2 rounded-xl text-xs hover:bg-white/30"><i class="fa-solid fa-comment-dots"></i></button>
+        
+        <button onclick="openModal('modalUpdate')" class="bg-white/20 p-2 rounded-xl text-xs hover:bg-white/30"><i class="fa-solid fa-bullhorn"></i></button>
+        <button onclick="openModal('modalApiKey')" class="bg-white/20 p-2 rounded-xl text-xs hover:bg-white/30"><i class="fa-solid fa-key"></i></button>
+        <button id="adminBtn" onclick="openModal('modalAdmin')" class="hidden bg-red-500 p-2 rounded-xl text-xs hover:bg-red-600"><i class="fa-solid fa-shield-halved"></i></button>
+        <button onclick="logout()" class="bg-white/20 p-2 rounded-xl text-xs hover:bg-white/30"><i class="fa-solid fa-right-from-bracket"></i></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-4xl mx-auto px-4 pt-4 hidden" id="mainContent">
+    
+    <!-- 全体お知らせ (管理者設定) -->
+    <div id="globalMessageArea" class="hidden mb-4 bg-yellow-100 border-l-4 border-yellow-500 text-yellow-800 p-3 rounded shadow-sm text-sm font-bold flex flex-col gap-1">
+      <div class="flex items-center gap-2 text-yellow-600">
+        <i class="fa-solid fa-bullhorn animate-pulse"></i>
+        <span>管理者からのお知らせ</span>
+      </div>
+      <span id="globalMessageText" class="text-slate-800 ml-6"></span>
+    </div>
+
+    <!-- Tabs -->
+    <div class="flex overflow-x-auto gap-2 pb-2 mb-4 custom-scrollbar text-sm font-bold">
+      <button onclick="switchTab('home')" id="tab-home" class="tab-btn bg-blue-600 text-white px-4 py-2 rounded-xl whitespace-nowrap shadow">ホーム</button>
+      <button onclick="switchTab('study')" id="tab-study" class="tab-btn bg-white text-slate-600 px-4 py-2 rounded-xl whitespace-nowrap shadow">学習</button>
+      <button onclick="switchTab('review')" id="tab-review" class="tab-btn bg-white text-slate-600 px-4 py-2 rounded-xl whitespace-nowrap shadow relative">
+        復習 <span id="reviewBadge" class="hidden absolute -top-1 -right-1 bg-red-500 text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center">0</span>
+      </button>
+      <button onclick="switchTab('shop')" id="tab-shop" class="tab-btn bg-white text-slate-600 px-4 py-2 rounded-xl whitespace-nowrap shadow">ショップ</button>
+      <button onclick="switchTab('ranking')" id="tab-ranking" class="tab-btn bg-white text-slate-600 px-4 py-2 rounded-xl whitespace-nowrap shadow">順位</button>
+      <button onclick="switchTab('friend')" id="tab-friend" class="tab-btn bg-white text-slate-600 px-4 py-2 rounded-xl whitespace-nowrap shadow relative">
+        フレンド <span id="friendBadge" class="hidden absolute -top-1 -right-1 bg-pink-500 text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center">!</span>
+      </button>
+      <button onclick="switchTab('badge')" id="tab-badge" class="tab-btn bg-white text-slate-600 px-4 py-2 rounded-xl whitespace-nowrap shadow">バッジ</button>
+      <button onclick="switchTab('data')" id="tab-data" class="tab-btn bg-white text-slate-600 px-4 py-2 rounded-xl whitespace-nowrap shadow">設定</button>
+    </div>
+
+    <!-- Home Tab -->
+    <section id="sec-home" class="space-y-4">
+      <!-- User Info Card -->
+      <div class="glass-card rounded-3xl p-5 shadow-sm relative">
+        <button onclick="openModal('modalProfile')" class="absolute top-4 right-4 text-slate-400 hover:text-blue-500"><i class="fa-solid fa-pen-to-square"></i></button>
+        <div class="flex items-center gap-4">
+          <div class="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center text-3xl shadow-inner border-2 border-blue-200" id="userAvatar">😎</div>
+          <div class="flex-1">
+            <h3 class="font-black text-xl" id="dispName">Name</h3>
+            <p class="text-sm font-bold text-blue-600">Lv.<span id="dispLevel">1</span></p>
+          </div>
+          <div class="text-center">
+            <div class="text-[10px] text-slate-500 font-bold">連続学習</div>
+            <div class="text-2xl font-black text-orange-500 relative">
+              <i class="fa-solid fa-fire"></i> <span id="dispStreak">0</span><span class="text-sm">日</span>
+              <div id="freezeIcon" class="hidden absolute -top-2 -right-2 text-cyan-400 text-xs"><i class="fa-solid fa-snowflake"></i></div>
+            </div>
+          </div>
+          <div class="text-center pl-2 border-l">
+            <div class="text-[10px] text-slate-500 font-bold">ハート</div>
+            <div class="text-2xl font-black text-pink-500">
+              <i class="fa-solid fa-heart"></i> <span id="dispHeartsHome">5</span>
+            </div>
+            <div id="heartTimerDisp" class="text-[10px] text-red-500 font-bold hidden mt-1">--:--</div>
+          </div>
+        </div>
+        <div class="mt-4">
+          <div class="flex justify-between text-xs font-bold mb-1 text-slate-500">
+            <span>次のレベルまで</span><span><span id="dispExp">0</span> / <span id="dispExpReq">100</span> EXP</span>
+          </div>
+          <div class="w-full bg-slate-200 h-3 rounded-full overflow-hidden">
+            <div id="expBar" class="bg-gradient-to-r from-blue-400 to-blue-600 h-full rounded-full transition-all" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 学習進捗グラフ -->
+      <div class="glass-card rounded-3xl p-5 shadow-sm">
+        <h3 class="font-black text-lg mb-2"><i class="fa-solid fa-chart-line text-blue-500"></i> 直近7日間の獲得EXP</h3>
+        <p class="text-[10px] text-slate-500 mb-3">毎日の頑張りが一目でわかります！</p>
+        <div class="bg-white rounded-xl border p-2 overflow-hidden flex justify-center">
+          <canvas id="expChart" width="300" height="150"></canvas>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-3xl p-5 shadow-sm bg-gradient-to-br from-indigo-800 to-slate-900 text-white text-center relative overflow-hidden">
+        <h3 class="text-sm font-bold text-indigo-200" id="dispTestName">期末テストまで</h3>
+        <div class="text-4xl font-black text-yellow-300 mt-2">あと <span id="dispTestDays">--</span> 日</div>
+      </div>
+
+      <!-- Unit Progress -->
+      <div class="glass-card rounded-3xl p-5 shadow-sm">
+        <h3 class="font-black text-lg mb-3"><i class="fa-solid fa-chart-pie text-emerald-500"></i> 大単元別達成度</h3>
+        <div id="unitProgressContainer" class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+          <div class="text-center text-xs text-slate-400 py-4 col-span-full">データを読み込み中...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Study Tab -->
+    <section id="sec-study" class="hidden space-y-4">
+      <div class="glass-card rounded-3xl p-5 shadow-sm">
+        <h3 class="font-black text-lg mb-3"><i class="fa-solid fa-list-check text-blue-500"></i> 単元別学習</h3>
+        <label class="text-[10px] text-slate-500 font-bold">教科</label>
+        <select id="subjSelect" class="w-full p-3 border rounded-xl bg-slate-50 font-bold text-sm outline-none mb-2" onchange="updateStudyDropdowns('subj')">
+          <option value="">読込中...</option>
+        </select>
+        <label class="text-[10px] text-slate-500 font-bold">大単元</label>
+        <select id="largeUnitSelect" class="w-full p-3 border rounded-xl bg-slate-50 font-bold text-sm outline-none mb-2" onchange="updateStudyDropdowns('large')">
+          <option value="">--</option>
+        </select>
+        <label class="text-[10px] text-slate-500 font-bold">小単元</label>
+        <select id="smallUnitSelect" class="w-full p-3 border rounded-xl bg-slate-50 font-bold text-sm outline-none mb-4">
+          <option value="">--</option>
+        </select>
+        
+        <button onclick="startQuiz('unit')" class="w-full bg-blue-600 text-white py-3 rounded-xl font-bold shadow-md hover:bg-blue-700 transition">スタート (10問)</button>
+      </div>
+
+      <!-- 【新規】AI記述特訓 -->
+      <div class="glass-card rounded-3xl p-5 shadow-sm bg-teal-50 border border-teal-100">
+        <h3 class="font-black text-lg mb-2 text-teal-800"><i class="fa-solid fa-pencil text-teal-600"></i> AI記述特訓</h3>
+        <p class="text-xs text-teal-700 mb-3">AI先生が5点満点で優しく採点！記述問題の苦手を克服しよう。</p>
+        <button onclick="openModal('modalWritingTrain')" class="w-full bg-teal-600 text-white py-3 rounded-xl font-bold shadow-md hover:bg-teal-700 transition">記述特訓をはじめる</button>
+      </div>
+
+      <!-- セルフ問題作成 -->
+      <div class="glass-card rounded-3xl p-5 shadow-sm bg-indigo-50 border border-indigo-100">
+        <h3 class="font-black text-lg mb-2 text-indigo-800"><i class="fa-solid fa-pen-nib"></i> オリジナル問題をつくる</h3>
+        <p class="text-xs text-indigo-600 mb-3">自分で問題を作って、みんなのアプリに出題しよう！</p>
+        <button onclick="openModal('modalSelfQuestion')" class="w-full bg-indigo-600 text-white py-3 rounded-xl font-bold shadow-md hover:bg-indigo-700 transition">問題作成フォームを開く</button>
+      </div>
+
+      <div class="glass-card rounded-3xl p-5 shadow-sm">
+        <h3 class="font-black text-lg mb-2"><i class="fa-solid fa-stopwatch text-red-500"></i> ランダムテスト</h3>
+        <p class="text-xs text-slate-500 mb-3">全範囲から10問ランダム。制限時間あり。</p>
+        <button onclick="startQuiz('test')" class="w-full bg-red-500 text-white py-3 rounded-xl font-bold shadow-md hover:bg-red-600 transition">テスト開始</button>
+      </div>
+    </section>
+
+    <!-- Quiz Screen -->
+    <section id="sec-quiz" class="hidden space-y-4">
+      <div class="flex justify-between items-center text-xs font-bold bg-white p-3 rounded-xl shadow-sm">
+        <span id="qProgress">1 / 10問</span>
+        <span id="qTimer" class="text-red-500 hidden"><i class="fa-solid fa-clock"></i> 残り <span id="qTimeVal">600</span>秒</span>
+      </div>
+      <div id="qDrillBadge" class="hidden bg-amber-100 text-amber-700 text-[10px] font-bold p-2 rounded-xl text-center shadow-sm">
+        🔥 復習ドリルモード！正解でEXPが少し多め（+30）にもらえます！
+      </div>
+
+      <!-- 【新規】対戦用プログレスバー -->
+      <div id="vsProgressContainer" class="hidden bg-slate-800 p-4 rounded-2xl shadow-md text-white space-y-3 mt-2 border-2 border-purple-500 relative">
+        <!-- 【学校PC対策】エラー時用の手動更新ボタン -->
+        <button id="vsManualUpdateBtn" onclick="manualMatchUpdate()" class="hidden absolute top-2 right-2 bg-white/20 px-2 py-1 rounded text-[10px] font-bold"><i class="fa-solid fa-rotate-right"></i></button>
+        <div>
+          <div class="flex justify-between text-xs font-bold mb-1"><span class="text-blue-300" id="vsMyNameDisp"><i class="fa-solid fa-user"></i> あなた</span><span id="vsMyQDisp">0/10</span></div>
+          <div class="w-full h-3 bg-slate-600 rounded-full overflow-hidden"><div id="vsMyBar" class="bg-blue-500 h-full transition-all duration-300" style="width:0%"></div></div>
+        </div>
+        <div>
+          <div class="flex justify-between text-xs font-bold mb-1"><span class="text-red-300" id="vsOppNameDisp"><i class="fa-solid fa-fire"></i> ライバル</span><span id="vsOppQDisp">0/10</span></div>
+          <div class="w-full h-3 bg-slate-600 rounded-full overflow-hidden"><div id="vsOppBar" class="bg-red-500 h-full transition-all duration-300" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-3xl p-6 shadow-sm">
+        <span id="qTag" class="bg-blue-100 text-blue-800 text-[10px] px-2 py-1 rounded font-bold">理科</span>
+        <h3 id="qText" class="text-lg font-bold mt-3 mb-6 leading-relaxed">問題文</h3>
+        
+        <div id="qOptions" class="grid gap-3"></div>
+        
+        <div id="qFeedback" class="hidden mt-6 p-4 rounded-xl border space-y-2 text-sm bg-slate-50">
+          <div id="fbTitle" class="font-black text-lg"></div>
+          <div><span class="font-bold text-slate-500">正解:</span> <span id="fbAns" class="font-bold"></span></div>
+          <div id="fbExp" class="text-slate-700 leading-relaxed bg-white p-3 rounded-lg border"></div>
+          <button id="btnNextQ" onclick="nextQuestion()" class="w-full bg-blue-600 text-white py-3 rounded-xl font-bold mt-2 shadow transition">次へ</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Result Screen -->
+    <section id="sec-result" class="hidden text-center space-y-6">
+      <div class="glass-card rounded-3xl p-8 shadow-sm">
+        <div class="text-6xl text-yellow-400 mb-4"><i class="fa-solid fa-trophy"></i></div>
+        <h2 class="text-2xl font-black mb-6">結果発表</h2>
+        <div class="flex justify-center gap-4 mb-6">
+          <div class="bg-slate-50 p-3 rounded-2xl flex-1"><div class="text-[10px] text-slate-500 font-bold">正解</div><div class="text-xl font-black text-blue-600"><span id="resScore">0</span>/<span id="resTotal">10</span></div></div>
+          <div class="bg-slate-50 p-3 rounded-2xl flex-1"><div class="text-[10px] text-slate-500 font-bold">EXP</div><div class="text-xl font-black text-emerald-500">+<span id="resExp">0</span></div></div>
+          <div class="bg-slate-50 p-3 rounded-2xl flex-1"><div class="text-[10px] text-slate-500 font-bold">ジェム</div><div class="text-xl font-black text-purple-500">+<span id="resGem">0</span><i class="fa-regular fa-gem ml-1 text-xs"></i></div></div>
+        </div>
+        <button onclick="switchTab('home')" class="w-full bg-blue-600 text-white py-3 rounded-xl font-bold shadow">ホームへ</button>
+      </div>
+    </section>
+
+    <!-- Review Room -->
+    <section id="sec-review" class="hidden space-y-4">
+      <div class="glass-card rounded-3xl p-5 shadow-sm">
+        <div class="flex justify-between items-center mb-2">
+          <h3 class="font-black text-lg"><i class="fa-solid fa-brain text-amber-500"></i> 忘却曲線復習</h3>
+        </div>
+        <p class="text-xs text-slate-500 mb-4">記憶が薄れるタイミングで再出題します。</p>
+        
+        <button id="btnReviewDrill" onclick="startReviewDrill()" class="hidden w-full bg-amber-500 text-white py-3 rounded-xl font-bold shadow-md hover:bg-amber-600 transition mb-4">
+          🔥 まとめて復習ドリル開始 (最大10問)
+        </button>
+
+        <div id="reviewList" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- Shop & Ranking & Settings omitted for brevity in reading, keeping exactly the same as Phase2 -->
+    <!-- Gem Shop -->
+    <section id="sec-shop" class="hidden space-y-4">
+      <div class="glass-card rounded-3xl p-5 shadow-sm text-center">
+        <p class="text-xs font-bold text-slate-500 mb-1">所持ジェム</p>
+        <div class="text-3xl font-black text-purple-600"><span id="dispGemsShop">0</span> <i class="fa-regular fa-gem text-xl"></i></div>
+      </div>
+      
+      <div class="grid gap-4">
+        <div class="bg-white border rounded-2xl p-4 flex items-center gap-4 shadow-sm">
+          <div class="w-12 h-12 bg-cyan-100 text-cyan-500 rounded-xl flex items-center justify-center text-2xl"><i class="fa-solid fa-snowflake"></i></div>
+          <div class="flex-1">
+            <h4 class="font-bold text-sm">連続フリーズ</h4>
+            <p class="text-[10px] text-slate-500">1日休んでも連続学習日数が途切れません。</p>
+            <div class="text-[10px] text-red-500 font-bold hidden mt-1" id="status-freeze">所持中 (自動消費)</div>
+          </div>
+          <button onclick="buyItem('freeze', 50)" class="bg-purple-100 text-purple-700 px-3 py-2 rounded-xl font-bold text-xs shadow-sm hover:bg-purple-200">50 <i class="fa-regular fa-gem"></i></button>
+        </div>
+        <div class="bg-white border rounded-2xl p-4 flex items-center gap-4 shadow-sm">
+          <div class="w-12 h-12 bg-amber-100 text-amber-500 rounded-xl flex items-center justify-center text-2xl"><i class="fa-solid fa-bolt"></i></div>
+          <div class="flex-1">
+            <h4 class="font-bold text-sm">経験値2倍チケット</h4>
+            <p class="text-[10px] text-slate-500">購入から24時間、獲得EXPが2倍になります。</p>
+            <div class="text-[10px] text-amber-600 font-bold hidden mt-1" id="status-exp2x">発動中！(残り時間...)</div>
+          </div>
+          <button onclick="buyItem('exp2x', 100)" class="bg-purple-100 text-purple-700 px-3 py-2 rounded-xl font-bold text-xs shadow-sm hover:bg-purple-200">100 <i class="fa-regular fa-gem"></i></button>
+        </div>
+        <div class="bg-white border rounded-2xl p-4 flex items-center gap-4 shadow-sm">
+          <div class="w-12 h-12 bg-pink-100 text-pink-500 rounded-xl flex items-center justify-center text-2xl"><i class="fa-solid fa-heart"></i></div>
+          <div class="flex-1">
+            <h4 class="font-bold text-sm">ハート全回復</h4>
+            <p class="text-[10px] text-slate-500">ハートをMAX(5個)まで即座に回復します。</p>
+          </div>
+          <button onclick="buyItem('heart', 30)" class="bg-purple-100 text-purple-700 px-3 py-2 rounded-xl font-bold text-xs shadow-sm hover:bg-purple-200">30 <i class="fa-regular fa-gem"></i></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ranking -->
+    <section id="sec-ranking" class="hidden space-y-4">
+      <div class="glass-card rounded-3xl p-5 shadow-sm text-center bg-gradient-to-r from-yellow-100 to-amber-100 border border-yellow-200">
+        <p class="text-xs font-bold text-amber-700 mb-1">先週のチャンピオン</p>
+        <div class="flex justify-center items-center gap-2">
+          <i class="fa-solid fa-crown text-yellow-500 text-xl"></i>
+          <span id="prevChampName" class="font-black text-lg">---</span>
+        </div>
+      </div>
+      <div class="glass-card rounded-3xl p-5 shadow-sm">
+        <div class="flex justify-between items-center mb-4">
+          <div>
+            <h3 class="font-black text-lg"><i class="fa-solid fa-ranking-star text-blue-500"></i> 週間ランキング</h3>
+            <p class="text-[10px] text-slate-500">今週の獲得EXPを競います (日曜夜リセット)</p>
+          </div>
+          <button onclick="updateRankingData()" class="bg-slate-100 text-slate-600 p-2 rounded-xl text-xs font-bold"><i class="fa-solid fa-sync"></i></button>
+        </div>
+        <div class="bg-white rounded-xl border overflow-hidden">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-50 border-b"><tr><th class="p-3">順位</th><th class="p-3">名前</th><th class="p-3">週間EXP</th></tr></thead>
+            <tbody id="rankingBody" class="divide-y"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Friend & Chat -->
+    <section id="sec-friend" class="hidden space-y-4">
+      <!-- 【新規】対戦クイズメニュー -->
+      <div class="glass-card rounded-3xl p-5 shadow-sm bg-purple-50 border border-purple-100 mb-4">
+        <h3 class="font-black text-lg mb-2 text-purple-600"><i class="fa-solid fa-gamepad"></i> 友達と対戦クイズ！</h3>
+        <p class="text-xs text-purple-700 mb-3">ルームを作ってリアルタイムバトル！同じ問題でスピード勝負だ🔥</p>
+        <div class="flex gap-2">
+          <button onclick="createMatchRoom()" class="flex-1 bg-purple-600 text-white py-3 rounded-xl font-bold shadow hover:bg-purple-700 transition">ルームを作る</button>
+          <button onclick="openModal('modalJoinMatch')" class="flex-1 bg-white text-purple-600 border border-purple-300 py-3 rounded-xl font-bold shadow hover:bg-purple-50 transition">参加する</button>
+        </div>
+      </div>
+      <!-- フレンド追加 -->
+      <div class="glass-card rounded-3xl p-5 shadow-sm bg-pink-50 border border-pink-100">
+        <h3 class="font-black text-lg mb-2 text-pink-600"><i class="fa-solid fa-user-plus"></i> フレンド追加</h3>
+        <p class="text-xs text-pink-700 mb-3">友達のメールアドレスを入力して申請しよう！</p>
+        <div class="flex gap-2">
+          <input type="email" id="friendEmailInput" placeholder="友達のメールアドレス" class="flex-1 p-3 border rounded-xl bg-white text-sm outline-none">
+          <button onclick="sendFriendRequest()" class="bg-pink-600 text-white px-4 py-2 rounded-xl font-bold shadow hover:bg-pink-700 transition">申請</button>
+        </div>
+      </div>
+
+      <!-- フレンドリスト & 承認待ち -->
+      <div class="glass-card rounded-3xl p-5 shadow-sm">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="font-black text-lg"><i class="fa-solid fa-users text-blue-500"></i> フレンドリスト</h3>
+          <!-- 学校PC対策: 手動更新ボタン -->
+          <button onclick="loadFriendsManual()" class="bg-slate-100 text-slate-600 p-2 rounded-xl text-xs font-bold shadow-sm flex items-center gap-1">
+            <i class="fa-solid fa-rotate-right"></i> 更新
+          </button>
+        </div>
+        
+        <!-- エラー時の警告メッセージ -->
+        <div id="friendNetworkWarning" class="hidden mb-3 bg-red-100 text-red-600 text-[10px] p-2 rounded-xl font-bold">
+          <i class="fa-solid fa-triangle-exclamation"></i> 学校のネットワーク制限を検知しました。手動で「更新」ボタンを押して最新情報を確認してください。
+        </div>
+
+        <div id="pendingFriendsList" class="space-y-2 mb-4">
+          <!-- 承認待ちがここに入ります -->
+        </div>
+        <div class="border-t pt-4"></div>
+        <div id="acceptedFriendsList" class="space-y-2 mt-4">
+          <!-- フレンド一覧がここに入ります -->
+          <div class="text-center text-xs text-slate-400 py-4">まだフレンドがいません</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Badge Collection -->
+    <section id="sec-badge" class="hidden space-y-4">
+      <div class="glass-card rounded-3xl p-5 shadow-sm">
+        <h3 class="font-black text-lg mb-2 text-amber-600"><i class="fa-solid fa-medal"></i> バッジコレクション</h3>
+        <p class="text-xs text-slate-500 mb-4">条件をクリアしてバッジをゲットしよう！獲得したバッジはタップしてプロフィールアイコンに設定できるよ。</p>
+        
+        <div id="badgeListContainer" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <!-- バッジリストがここに入ります -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Data & Settings -->
+    <section id="sec-data" class="hidden space-y-4">
+      <!-- ダークモード設定 -->
+      <div class="glass-card rounded-3xl p-5 shadow-sm flex justify-between items-center mb-4">
+        <div>
+          <h3 class="font-black"><i class="fa-solid fa-moon text-indigo-500"></i> ダークモード</h3>
+          <p class="text-[10px] text-slate-500">夜の学習や目に優しい暗いテーマ</p>
+        </div>
+        <label class="relative inline-flex items-center cursor-pointer">
+          <input type="checkbox" id="darkModeToggle" class="sr-only peer" onchange="toggleDarkMode()">
+          <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600 shadow-inner"></div>
+        </label>
+      </div>
+      <div class="glass-card rounded-3xl p-5 shadow-sm space-y-4">
+        <h3 class="font-black"><i class="fa-solid fa-calendar-day"></i> テスト目標設定</h3>
+        <input type="text" id="cfgTestName" class="w-full p-2 border rounded-xl text-sm" placeholder="テスト名">
+        <input type="date" id="cfgTestDate" class="w-full p-2 border rounded-xl text-sm">
+        <button onclick="saveConfig()" class="bg-blue-600 text-white px-4 py-2 rounded-xl text-sm font-bold w-full shadow">保存</button>
+      </div>
+      <div class="glass-card rounded-3xl p-5 shadow-sm space-y-4">
+        <h3 class="font-black"><i class="fa-solid fa-database"></i> データバックアップ (ローカル)</h3>
+        <p class="text-[10px] text-slate-500">学習記録をJSON形式でダウンロード・復元します。</p>
+        <div class="flex gap-2">
+          <button onclick="downloadBackup()" class="flex-1 bg-slate-800 text-white py-2 rounded-xl text-xs font-bold shadow"><i class="fa-solid fa-download"></i> ダウンロード</button>
+          <label class="flex-1 bg-emerald-600 text-white py-2 rounded-xl text-xs font-bold text-center cursor-pointer shadow flex items-center justify-center">
+            <i class="fa-solid fa-upload mr-1"></i> 復元
+            <input type="file" class="hidden" accept=".json" onchange="restoreBackup(event)">
+          </label>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modals -->
+
+  <!-- 【新規】対戦参加モーダル -->
+  <div id="modalJoinMatch" class="hidden fixed inset-0 bg-slate-900/80 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-6 w-full max-w-sm shadow-xl relative">
+      <button onclick="closeModal('modalJoinMatch')" class="absolute top-4 right-4 text-slate-400"><i class="fa-solid fa-xmark"></i></button>
+      <h3 class="font-black text-lg mb-4 text-purple-600"><i class="fa-solid fa-right-to-bracket"></i> ルームに参加</h3>
+      <p class="text-xs text-slate-500 mb-2">友達から教えてもらった6桁のIDを入力してね。</p>
+      <input type="text" id="matchRoomIdInput" placeholder="例: A1B2C3" class="w-full p-3 border rounded-xl text-center text-2xl font-black tracking-widest mb-4 uppercase outline-none">
+      <button onclick="joinMatchRoom()" class="w-full bg-purple-600 text-white py-3 rounded-xl font-bold shadow hover:bg-purple-700">入室する</button>
+    </div>
+  </div>
+
+  <!-- 【新規】対戦待機ルームモーダル -->
+  <div id="modalMatchRoom" class="hidden fixed inset-0 bg-slate-900/80 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-6 w-full max-w-md shadow-xl relative text-center">
+      <h3 class="font-black text-xl mb-2 text-purple-600"><i class="fa-solid fa-gamepad"></i> 対戦ルーム</h3>
+      
+      <div class="bg-slate-100 rounded-xl p-3 mb-4 relative">
+        <p class="text-[10px] font-bold text-slate-500 mb-1">ルームID (友達に教えよう！)</p>
+        <p id="dispMatchRoomId" class="text-3xl font-black text-slate-800 tracking-widest uppercase">---</p>
+        <!-- 【学校PC対策】エラー時用の手動更新ボタン -->
+        <button id="matchManualUpdateBtn" onclick="manualMatchUpdate()" class="hidden absolute top-2 right-2 bg-purple-200 text-purple-700 px-2 py-1 rounded text-[10px] font-bold shadow-sm"><i class="fa-solid fa-rotate-right"></i> 更新</button>
+      </div>
+
+      <div class="flex justify-around items-center mb-6">
+        <div class="flex flex-col items-center w-5/12">
+          <div class="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center text-3xl mb-2 shadow-inner border-2 border-blue-200" id="matchHostAvatar">😎</div>
+          <div class="font-bold text-sm truncate w-full" id="matchHostName">あなた</div>
+          <div id="matchHostStatus" class="text-[10px] font-bold text-slate-400 mt-1 bg-slate-200 px-2 py-1 rounded-full">準備中...</div>
+        </div>
+        <div class="text-3xl font-black text-red-500 italic w-2/12">VS</div>
+        <div class="flex flex-col items-center w-5/12">
+          <div class="w-16 h-16 bg-slate-100 rounded-2xl flex items-center justify-center text-3xl mb-2 shadow-inner border-2 border-slate-200" id="matchGuestAvatar">❓</div>
+          <div class="font-bold text-sm truncate w-full" id="matchGuestName">待機中...</div>
+          <div id="matchGuestStatus" class="text-[10px] font-bold text-slate-400 mt-1 bg-slate-200 px-2 py-1 rounded-full"></div>
+        </div>
+      </div>
+
+      <!-- カウントダウン表示 -->
+      <div id="matchCountdown" class="hidden text-7xl font-black text-red-500 mb-6 animate-bounce">3</div>
+
+      <button id="btnMatchReady" onclick="toggleMatchReady()" class="w-full bg-blue-600 text-white py-3 rounded-xl font-bold shadow hover:bg-blue-700 transition">準備完了！</button>
+      <button id="btnMatchLeave" onclick="leaveMatchRoom()" class="w-full bg-slate-200 text-slate-600 py-3 rounded-xl font-bold shadow mt-3 hover:bg-slate-300 transition">退出する</button>
+    </div>
+  </div>
+
+  <!-- 【新規】AIチャットボット モーダル -->
+  <div id="modalChatbot" class="hidden fixed inset-0 bg-slate-900/80 z-50 flex items-center justify-center p-4">
+    <div class="bg-[#f0f2f5] rounded-3xl w-full max-w-md shadow-xl h-[80vh] flex flex-col relative overflow-hidden">
+      <!-- Chat Header -->
+      <div class="bg-emerald-600 text-white p-4 flex justify-between items-center z-10 shadow-md">
+        <h3 class="font-black text-lg"><i class="fa-solid fa-robot"></i> AIティーチャー</h3>
+        <button onclick="closeModal('modalChatbot')" class="text-white hover:text-emerald-200 text-xl"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      
+      <!-- Tab Selector -->
+      <div class="flex overflow-x-auto bg-white border-b custom-scrollbar p-2 gap-2" id="chatTabContainer">
+        <!-- Tabs injected by JS -->
+      </div>
+
+      <!-- Chat Body -->
+      <div id="chatMessageArea" class="flex-1 overflow-y-auto p-4 flex flex-col custom-scrollbar bg-[#e5ddd5]">
+        <!-- Messages injected by JS -->
+      </div>
+
+      <!-- Chat Input -->
+      <div class="bg-white p-3 border-t flex gap-2 items-center">
+        <input type="text" id="chatInputText" class="flex-1 p-2 border rounded-full bg-slate-50 text-sm outline-none" placeholder="メッセージを入力...">
+        <button onclick="sendChatMessage()" id="chatSendBtn" class="bg-emerald-600 text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-emerald-700 transition"><i class="fa-solid fa-paper-plane"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 【新規】フレンドチャット モーダル -->
+  <div id="modalFriendChat" class="hidden fixed inset-0 bg-slate-900/80 z-50 flex items-center justify-center p-4">
+    <div class="bg-[#f0f2f5] rounded-3xl w-full max-w-md shadow-xl h-[80vh] flex flex-col relative overflow-hidden">
+      <!-- Chat Header -->
+      <div class="bg-blue-600 text-white p-4 flex justify-between items-center z-10 shadow-md">
+        <h3 class="font-black text-lg"><i class="fa-solid fa-user"></i> <span id="chatFriendName">フレンド</span></h3>
+        <div class="flex gap-3 items-center">
+          <button onclick="loadChatMessagesManual()" class="bg-white/20 px-2 py-1 rounded-lg text-xs font-bold shadow-sm hover:bg-white/30"><i class="fa-solid fa-rotate-right"></i> 更新</button>
+          <button onclick="closeModal('modalFriendChat'); if(unsubChat) unsubChat();" class="text-white hover:text-blue-200 text-2xl leading-none"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      </div>
+      
+      <!-- Chat Body -->
+      <div id="friendChatMessageArea" class="flex-1 overflow-y-auto p-4 flex flex-col custom-scrollbar bg-[#e5ddd5]">
+        <!-- Messages injected by JS -->
+      </div>
+
+      <!-- Chat Input -->
+      <div class="bg-white p-3 border-t flex gap-2 items-center">
+        <input type="text" id="chatFriendInputText" class="flex-1 p-2 border rounded-full bg-slate-50 text-sm outline-none" placeholder="メッセージを入力...">
+        <button onclick="sendFriendMessage()" class="bg-blue-600 text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-blue-700 transition"><i class="fa-solid fa-paper-plane"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 【新規】AI記述特訓 モーダル -->
+  <div id="modalWritingTrain" class="hidden fixed inset-0 bg-slate-900/80 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-6 w-full max-w-lg shadow-xl max-h-[90vh] overflow-y-auto custom-scrollbar relative">
+      <button onclick="closeModal('modalWritingTrain')" class="absolute top-4 right-4 text-slate-400"><i class="fa-solid fa-xmark"></i></button>
+      <h3 class="font-black text-xl mb-2 text-teal-600"><i class="fa-solid fa-pencil"></i> AI記述特訓</h3>
+      <p class="text-[10px] text-slate-500 mb-4">自分が選んだテーマについて、AI先生が記述問題を出題して採点します！</p>
+      
+      <!-- Step 1: テーマ入力 -->
+      <div id="writingStep1" class="space-y-4">
+        <label class="text-xs font-bold text-slate-600">どの単元の特訓をする？（例: 光合成、電流の性質）</label>
+        <input type="text" id="writingThemeInput" placeholder="テーマを入力..." class="w-full p-3 border rounded-xl bg-slate-50">
+        <button onclick="generateWritingQuestion()" id="btnGenWriting" class="w-full bg-teal-600 text-white py-3 rounded-xl font-bold shadow hover:bg-teal-700">問題を出題してもらう</button>
+      </div>
+
+      <!-- Step 2: 問題回答 -->
+      <div id="writingStep2" class="hidden space-y-4 mt-4 border-t pt-4">
+        <div class="bg-teal-50 p-4 rounded-xl border border-teal-200">
+          <h4 class="font-bold text-teal-800 text-sm mb-2">Q. 先生からの問題</h4>
+          <p id="writingQuestionText" class="text-sm text-slate-700 leading-relaxed"></p>
+        </div>
+        <textarea id="writingAnswerInput" rows="4" placeholder="自分の言葉で説明してみよう！間違えても大丈夫！" class="w-full p-3 border rounded-xl bg-slate-50 text-sm"></textarea>
+        <button onclick="submitWritingAnswer()" id="btnSubmitWriting" class="w-full bg-blue-600 text-white py-3 rounded-xl font-bold shadow hover:bg-blue-700">採点してもらう</button>
+      </div>
+
+      <!-- Step 3: 結果とフィードバック -->
+      <div id="writingStep3" class="hidden space-y-4 mt-4 border-t pt-4">
+        <div class="text-center">
+          <div class="text-lg font-black text-slate-600 mb-1">採点結果</div>
+          <div class="text-5xl font-black text-red-500 mb-2"><span id="writingScore">0</span><span class="text-2xl text-slate-400">/5点</span></div>
+          <div id="writingExpGain" class="text-sm font-bold text-emerald-500"></div>
+        </div>
+        <div class="bg-amber-50 p-4 rounded-xl border border-amber-200">
+          <h4 class="font-bold text-amber-800 text-sm mb-2"><i class="fa-solid fa-comment-medical"></i> 先生からのアドバイス</h4>
+          <p id="writingFeedbackText" class="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap"></p>
+        </div>
+        <button onclick="resetWritingTraining()" class="w-full bg-slate-200 text-slate-700 py-3 rounded-xl font-bold shadow mt-2">別の特訓をする</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- セルフ問題作成 -->
+  <div id="modalSelfQuestion" class="hidden fixed inset-0 bg-slate-900/80 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-6 w-full max-w-md shadow-xl max-h-[90vh] overflow-y-auto custom-scrollbar relative">
+      <button onclick="closeModal('modalSelfQuestion')" class="absolute top-4 right-4 text-slate-400"><i class="fa-solid fa-xmark"></i></button>
+      <h3 class="font-black text-lg mb-4 text-indigo-600"><i class="fa-solid fa-pen-nib"></i> オリジナル問題作成</h3>
+      <div class="space-y-3 text-sm">
+        <input type="text" id="sqSubj" placeholder="教科 (例: 理科)" class="w-full p-2 border rounded-xl">
+        <input type="text" id="sqLargeUnit" placeholder="大単元 (例: 運動とエネルギー)" class="w-full p-2 border rounded-xl">
+        <input type="text" id="sqSmallUnit" placeholder="小単元 (例: 力のつり合い)" class="w-full p-2 border rounded-xl">
+        <textarea id="sqQuestion" rows="2" placeholder="問題文を入力" class="w-full p-2 border rounded-xl"></textarea>
+        <div class="p-3 bg-emerald-50 rounded-xl border border-emerald-100">
+          <label class="text-[10px] font-bold text-emerald-700 block mb-1">正解の選択肢</label>
+          <input type="text" id="sqOpt1" placeholder="正解を入力" class="w-full p-2 border rounded-xl border-emerald-300">
+        </div>
+        <input type="text" id="sqOpt2" placeholder="ダミー1" class="w-full p-2 border rounded-xl">
+        <input type="text" id="sqOpt3" placeholder="ダミー2" class="w-full p-2 border rounded-xl">
+        <input type="text" id="sqOpt4" placeholder="ダミー3" class="w-full p-2 border rounded-xl">
+        <textarea id="sqExplanation" rows="2" placeholder="解説（任意）" class="w-full p-2 border rounded-xl"></textarea>
+        <button onclick="submitSelfQuestion()" class="w-full bg-indigo-600 text-white py-3 rounded-xl font-bold shadow mt-2">問題を送る（未承認ボックスへ）</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Update Notes Modal -->
+  <div id="modalUpdate" class="hidden fixed inset-0 bg-slate-900/80 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-6 w-full max-w-sm shadow-xl relative">
+      <button onclick="closeModal('modalUpdate')" class="absolute top-4 right-4 text-slate-400"><i class="fa-solid fa-xmark"></i></button>
+      <h3 class="font-black text-lg mb-4 text-blue-600"><i class="fa-solid fa-bullhorn"></i> アップデート履歴</h3>
+      <div class="text-sm space-y-3 max-h-60 overflow-y-auto custom-scrollbar">
+        
+        <!-- Phase 4 (最新) -->
+        <div class="border-l-4 border-purple-500 pl-3">
+          <span class="text-xs font-bold text-slate-500">v4.0.0 Phase 4 実装 ✨最新</span>
+          <ul class="list-disc ml-4 mt-1 text-slate-700 text-[10px]">
+            <li>🔥 友達と白熱！リアルタイム対戦クイズ機能</li>
+            <li>🖋️ みんなで解ける！オリジナル問題作成機能</li>
+            <li>💬 教え合える！フレンド個別チャット機能</li>
+            <li>🏫 学校PCネットワーク制限対策（手動更新ボタン追加）</li>
+          </ul>
+        </div>
+
+        <!-- Phase 3 -->
+        <div class="border-l-4 border-teal-500 pl-3">
+          <span class="text-xs font-bold text-slate-500">v3.0.0 Phase 3</span>
+          <ul class="list-disc ml-4 mt-1 text-slate-700 text-[10px]">
+            <li>管理者ダッシュボード強化 (単元階層・全体お知らせ)</li>
+            <li>LINE風 AIチャットボット (複数タブ対応)</li>
+            <li>優しさMAX！AI記述特訓機能</li>
+          </ul>
+        </div>
+        
+        <!-- Phase 2 -->
+        <div class="border-l-4 border-indigo-500 pl-3">
+          <span class="text-xs font-bold text-slate-500">v2.1.0 Phase 2</span>
+          <ul class="list-disc ml-4 mt-1 text-slate-700 text-[10px]">
+            <li>まとめて復習ドリル・EXPグラフ・大単元円グラフ</li>
+          </ul>
+        </div>
+        
+      </div>
+      <button onclick="closeModal('modalUpdate')" class="w-full bg-blue-600 text-white py-2 rounded-xl font-bold shadow mt-4">閉じる</button>
+    </div>
+  </div>
+
+  <!-- Profile Edit -->
+  <div id="modalProfile" class="hidden fixed inset-0 bg-slate-900/80 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-6 w-full max-w-sm shadow-xl relative">
+      <button onclick="closeModal('modalProfile')" class="absolute top-4 right-4 text-slate-400"><i class="fa-solid fa-xmark"></i></button>
+      <h3 class="font-black mb-4"><i class="fa-solid fa-user-pen"></i> プロフィール編集</h3>
+      <input type="text" id="editProfileName" class="w-full p-3 border rounded-xl text-sm mb-4" placeholder="ニックネーム">
+      <div class="flex gap-3 justify-center mb-6 text-3xl">
+        <div class="avatar-option w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center" onclick="selectAvatar(this, '😎')">😎</div>
+        <div class="avatar-option w-12 h-12 bg-pink-50 rounded-xl flex items-center justify-center" onclick="selectAvatar(this, '🐱')">🐱</div>
+        <div class="avatar-option w-12 h-12 bg-green-50 rounded-xl flex items-center justify-center" onclick="selectAvatar(this, '🚀')">🚀</div>
+        <div class="avatar-option w-12 h-12 bg-purple-50 rounded-xl flex items-center justify-center" onclick="selectAvatar(this, '💡')">💡</div>
+        <div class="avatar-option w-12 h-12 bg-yellow-50 rounded-xl flex items-center justify-center" onclick="selectAvatar(this, '🌟')">🌟</div>
+      </div>
+      <button onclick="saveProfile()" class="w-full bg-blue-600 text-white py-3 rounded-xl font-bold shadow">保存する</button>
+    </div>
+  </div>
+
+  <!-- API Key Modal -->
+  <div id="modalApiKey" class="hidden fixed inset-0 bg-slate-900/80 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-6 w-full max-w-sm shadow-xl">
+      <button onclick="document.getElementById('modalApiKey').classList.add('hidden')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 text-2xl font-bold transition">
+      <i class="fa-solid fa-xmark"></i>
+      </button>
+      <h3 class="font-black mb-4">Gemini APIキー設定</h3>
+      <input type="password" id="inputApiKey" class="w-full p-3 border rounded-xl text-sm mb-4" placeholder="AIzaSy...">
+      <button onclick="saveApiKey()" class="w-full bg-blue-600 text-white py-2 rounded-xl font-bold">保存</button>
+    </div>
+  </div>
+
+  <!-- Admin Modal (強化版) -->
+  <div id="modalAdmin" class="hidden fixed inset-0 bg-slate-900/80 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-6 w-full max-w-2xl shadow-xl max-h-[90vh] overflow-y-auto custom-scrollbar relative">
+      <button onclick="closeModal('modalAdmin')" class="absolute top-4 right-4 bg-slate-100 p-2 rounded-full text-slate-500"><i class="fa-solid fa-xmark"></i></button>
+      <h2 class="font-black text-xl text-red-600 mb-4 border-b pb-2"><i class="fa-solid fa-shield-halved"></i> 管理ダッシュボード (Phase 3)</h2>
+      
+      <div class="space-y-6 text-sm">
+
+        <!-- 【完全復活】管理者からのお知らせ設定 -->
+        <div class="bg-yellow-50 p-4 rounded-xl border border-yellow-200">
+          <h4 class="font-bold text-yellow-800 mb-2"><i class="fa-solid fa-bullhorn"></i> 全体お知らせ設定</h4>
+          <p class="text-[10px] text-slate-500 mb-2">生徒全員のホーム画面上部に表示されるメッセージを設定します。</p>
+          <textarea id="admGlobalMsg" rows="2" placeholder="例: 期末テストの範囲が発表されました！" class="w-full p-2 border rounded-xl mb-2 text-xs"></textarea>
+          <button onclick="saveGlobalMessage()" class="bg-yellow-600 text-white px-4 py-2 rounded-xl font-bold text-xs w-full shadow hover:bg-yellow-700">お知らせを更新・配信する</button>
+        </div>
+
+        <!-- 【新規復活・進化版】単元の階層管理機能 -->
+        <div class="bg-blue-50 p-4 rounded-xl border border-blue-200">
+          <h4 class="font-bold text-blue-800 mb-2"><i class="fa-solid fa-folder-tree"></i> 教科・単元階層エディタ</h4>
+          <p class="text-[10px] text-slate-500 mb-2">教科の追加と、それに紐づく単元の管理を別々に行います。</p>
+          
+          <!-- ① 教科の管理 -->
+          <div class="mb-3 p-3 bg-white rounded-xl border border-blue-100 shadow-sm">
+            <h5 class="font-bold text-[11px] text-blue-700 mb-2">① 新しい教科を追加</h5>
+            <div class="flex gap-2 text-xs">
+              <input type="text" id="admNewSubj" placeholder="新しい教科 (例: 国語)" class="flex-1 p-2 border rounded-xl">
+              <button onclick="addSubjectAdmin()" class="bg-blue-600 text-white px-3 py-2 rounded-xl shadow font-bold hover:bg-blue-700 transition">教科追加</button>
+            </div>
+          </div>
+
+          <!-- ② 単元の管理 -->
+          <div class="p-3 bg-white rounded-xl border border-blue-100 shadow-sm">
+            <h5 class="font-bold text-[11px] text-blue-700 mb-2">② 既存の教科に単元を追加</h5>
+            <div class="flex gap-2 mb-2 text-xs">
+              <select id="admUnitSubj" class="w-1/4 p-2 border rounded-xl bg-slate-50"><option value="">教科</option></select>
+              <input type="text" id="admUnitLarge" placeholder="大単元" class="w-1/3 p-2 border rounded-xl">
+              <input type="text" id="admUnitSmall" placeholder="小単元" class="w-1/3 p-2 border rounded-xl">
+              <button onclick="addUnitHierarchy()" class="bg-emerald-600 text-white px-3 py-2 rounded-xl shadow font-bold hover:bg-emerald-700 transition">単元追加</button>
+            </div>
+            <div id="adminUnitList" class="max-h-32 overflow-y-auto space-y-1 border rounded p-2 bg-slate-50 text-[10px]">
+              <!-- JSで階層リストを描画 -->
+            </div>
+          </div>
+        </div>
+        
+        <!-- Pending Questions -->
+        <div class="bg-indigo-50 p-4 rounded-xl border border-indigo-200">
+          <div class="flex justify-between items-center mb-2">
+            <h4 class="font-bold text-indigo-800">★ 未承認問題リスト</h4>
+            <button onclick="loadPendingQuestions()" class="text-[10px] bg-indigo-200 px-2 py-1 rounded">更新</button>
+          </div>
+          <div id="adminPendingQList" class="max-h-40 overflow-y-auto space-y-2 border rounded p-2 bg-white text-[10px]">読込中...</div>
+        </div>
+
+        <!-- DB Editor -->
+        <div class="bg-slate-50 p-4 rounded-xl border">
+          <h4 class="font-bold mb-2">1. 問題データベース確認</h4>
+          <select id="adminUnitFilter" class="w-full p-2 border rounded-xl mb-2 text-xs" onchange="renderAdminQuestionList()"><option value="all">すべての単元を表示</option></select>
+          <div id="adminQList" class="max-h-40 overflow-y-auto space-y-2 border rounded p-2 bg-white text-[10px]"></div>
+        </div>
+
+        <!-- Gemini Generate -->
+        <div class="bg-purple-50 p-4 rounded-xl border border-purple-200">
+          <h4 class="font-bold mb-2">2. AI問題一括生成 (単元指定)</h4>
+          <div class="flex gap-2 mb-2 text-xs">
+            <select id="aiGenSubj" class="p-2 border rounded-xl"><option value="理科">理科</option></select>
+            <input type="text" id="aiGenUnit" placeholder="大単元:小単元" class="flex-1 p-2 border rounded-xl">
+            <input type="number" id="aiGenNum" value="10" min="1" max="50" class="w-16 p-2 border rounded-xl">
+          </div>
+          <button onclick="generateAIQuestions()" id="btnAiGen" class="w-full bg-purple-600 text-white py-2 rounded-xl font-bold shadow flex items-center justify-center gap-2"><i class="fa-solid fa-wand-sparkles"></i> 指定数 生成してDBに追加</button>
+        </div>
+
+        <!-- Main Admin ONLY Blocks -->
+        <div id="mainAdminBlocks" class="hidden space-y-6">
+          <div class="bg-amber-50 p-4 rounded-xl border border-amber-200">
+            <h4 class="font-bold mb-2">3. サブ管理者権限管理</h4>
+            <input type="email" id="adminTargetEmail" placeholder="対象のメールアドレス" class="w-full p-2 border rounded-xl mb-2 text-xs">
+            <div class="flex gap-2">
+              <button onclick="manageAdminRole('add')" class="flex-1 bg-amber-500 text-white py-2 rounded-xl font-bold text-xs shadow-sm">権限付与</button>
+              <button onclick="manageAdminRole('remove')" class="flex-1 bg-slate-400 text-white py-2 rounded-xl font-bold text-xs shadow-sm">権限削除</button>
+            </div>
+          </div>
+          <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-200">
+            <h4 class="font-bold mb-2">4. EXPイベント設定</h4>
+            <div class="flex gap-2 mb-2 items-center">
+              <span class="text-xs font-bold">EXP倍率:</span>
+              <input type="number" id="admExpMulti" value="1" min="1" max="10" class="w-16 p-1 border rounded text-center text-xs">
+            </div>
+            <button onclick="saveEventSettings()" class="bg-emerald-600 text-white px-4 py-2 rounded-xl font-bold text-xs w-full shadow">倍率を保存</button>
+          </div>
+          <div class="bg-slate-900 text-white p-4 rounded-xl border border-slate-700">
+            <h4 class="font-bold text-red-400 mb-2"><i class="fa-solid fa-code"></i> AI開発室 (危険)</h4>
+            <textarea id="aiDevPrompt" rows="2" class="w-full p-2 border border-slate-600 bg-slate-800 rounded-xl text-xs mb-2"></textarea>
+            <button onclick="generateAndRunCode()" id="btnAiDev" class="w-full bg-red-600 text-white py-2 rounded-xl font-bold text-xs shadow">コード生成＆実行</button>
+            <div id="aiDevResult" class="text-[10px] bg-black p-2 rounded text-green-400 font-mono hidden mt-2"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript Logic -->
+  <script>
+    // --- ダークモードの初期化と切り替え処理 ---
+    if (localStorage.getItem("chusan_dark_mode") === "true") {
+      document.documentElement.classList.add("dark");
+    }
+
+    function toggleDarkMode() {
+      const isDark = document.documentElement.classList.toggle("dark");
+      localStorage.setItem("chusan_dark_mode", isDark); // 状態を記憶箱（ローカルストレージ）に保存
+      showToast(isDark ? "ダークモードをオンにしました🌙" : "ライトモードにしました☀️", "success");
+    }
+
+    // --- Data & State Constants ---
+    const MAIN_ADMINS = ["tkszk.junjun.0753@gmail.com", "mazza.deluxe77@gmail.com"];
+    const DEFAULT_SUB_ADMIN = "gs182593@gmail.com";
+    
+    let subAdmins = [];
+    let eventSettings = { expMulti: 1, message: "" };
+    let explicitUnits = []; // 管理者が手動で追加した階層リスト
+    let heartTimerInterval = null;
+    let currentUser = null;
+    let apiKey = localStorage.getItem("gemini_gemini_key") || "";
+    
+    let uData = { 
+      name: "生徒", avatar: "😎", exp: 0, level: 1, streak: 0, gems: 0, 
+      hearts: 5, lastHeartLoss: null,
+      lastStudy: "", reviews: {}, unitProgress: {}, activeItems: {},
+      lastWeekRank: null, weekExp: 0, currentWeekStr: "", dailyExp: {},
+      totalCorrect: 0, vsWins: 0, unlockedBadges: [] // ←新規追加
+    };
+    
+    let allQs = []; 
+    let pendingQs = [];
+    let qState = { active: false, isFinished: false, list: [], idx: 0, score: 0, getExp: 0, getGem: 0, timer: null, time: 0, isReviewDrill: false };
+    
+    // 【新規】対戦クイズ用の状態管理
+    let matchState = {
+      roomId: null,
+      role: null, // 'host' (作った人) or 'guest' (参加した人)
+      unsub: null // 学校PCでエラーが起きた時に通信を安全に切るための変数
+    };
+
+    // チャット機能の状態管理
+    let chatTabs = [{ id: 'main', name: '質問1', messages: [{role:'model', text:'こんにちは！何でも質問してね。'}] }];
+    let activeChatTab = 'main';
+
+    let localConfig = JSON.parse(localStorage.getItem("chusan_local_conf")) || { tName: "期末テスト", tDate: new Date(Date.now()+14*86400000).toISOString().split('T')[0] };
+
+    // --- Utility Functions ---
+    function getISOWeekString() {
+      const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + 3 - (d.getDay() + 6) % 7);
+      const w = new Date(d.getFullYear(), 0, 4);
+      const wNum = Math.round(((d.getTime() - w.getTime()) / 86400000 - 3 + (w.getDay() + 6) % 7) / 7) + 1;
+      return `${d.getFullYear()}-W${wNum.toString().padStart(2, '0')}`;
+    }
+    function getLevelInfo(totalExp) {
+      let lvl = 1; let req = 100; let sum = 0;
+      while (totalExp >= sum + req) { sum += req; lvl++; req = lvl * 100; }
+      return { level: lvl, currentExp: totalExp - sum, nextReq: req };
+    }
+    function showToast(msg, type="info") {
+      const box = document.getElementById("toastContainer");
+      const d = document.createElement("div");
+      d.className = `toast-enter text-white px-4 py-2 rounded-xl shadow-lg text-sm font-bold ${type==='error'?'bg-red-500':type==='success'?'bg-emerald-500':'bg-blue-500'}`;
+      d.innerText = msg;
+      box.appendChild(d);
+      setTimeout(()=>{ d.style.opacity=0; setTimeout(()=>d.remove(),300); }, 3000);
+    }
+    
+    function openModal(id) { document.getElementById(id).classList.remove("hidden"); if(id==='modalChatbot') renderChat(); }
+    function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
+    
+    // --- APIキーを保存する関数 ---
+    function saveApiKey() {
+      // 入力されたAPIキーを取得し、前後の余計な空白を消す（trim）
+      const key = document.getElementById("inputApiKey").value.trim();
+      
+      // もし空っぽのまま保存ボタンが押されたら、エラーメッセージを出す
+      if(!key) {
+        return showToast("APIキーを入力してね！", "warning");
+      }
+      
+      // アプリの変数にキーをセットする
+      apiKey = key;
+      // ブラウザの記憶領域（LocalStorage）に保存して、次回から入力を省く
+      localStorage.setItem("chusan_gemini_key", apiKey);
+      
+      // 保存できたら画面を閉じて、成功メッセージを出す
+      closeModal('modalApiKey');
+      showToast("APIキーを保存したよ！これでAIの機能が使えるよ！", "success");
+    }
+
+    function switchTab(id) {
+      // quiz と result を配列に追加し、要素が存在するか確認（if (sec)）してから隠すように安全対策をしました。
+      ['home','study','quiz','result','review','shop','ranking','data','friend','badge'].forEach(t => {
+        const sec = document.getElementById(`sec-${t}`);
+        if(sec) sec.classList.add("hidden");
+        const b = document.getElementById(`tab-${t}`);
+        if(b) b.className = "tab-btn bg-white text-slate-600 px-4 py-2 rounded-xl whitespace-nowrap shadow";
+      });
+      
+      const targetSec = document.getElementById(`sec-${id}`);
+      if(targetSec) targetSec.classList.remove("hidden");
+      const tb = document.getElementById(`tab-${id}`);
+      if(tb) tb.className = "tab-btn bg-blue-600 text-white px-4 py-2 rounded-xl whitespace-nowrap shadow";
+      
+      if(id === 'home') updateHomeUI();
+      if(id === 'review') renderReview();
+      if(id === 'ranking') updateRankingData();
+      if(id === 'shop') updateShopUI();
+      if(id === 'badge') renderBadges();
+      if(id === 'data') {
+        const toggle = document.getElementById("darkModeToggle");
+        if(toggle) toggle.checked = document.documentElement.classList.contains("dark");
+      }
+    }
+
+    // --- Auth ---
+    let isSignup = false;
+    function toggleSignup() {
+      isSignup = !isSignup;
+      document.getElementById("loginBtn").classList.toggle("hidden");
+      document.getElementById("signupBtn").classList.toggle("hidden");
+      document.getElementById("authName").classList.toggle("hidden");
+      document.getElementById("toggleSignupBtn").innerText = isSignup ? "すでにアカウントがある方はこちら" : "新規登録はこちら";
+    }
+
+    // 許可する個別のメールアドレスリスト
+    const ALLOWED_EMAILS = [
+      "tkszk.junjun.0753@gmail.com",
+      "mazza.deluxe77@gmail.com"
+    ];
+
+    async function handleAuth(isUp) {
+      const e = document.getElementById("authEmail").value.trim();
+      const p = document.getElementById("authPassword").value;
+      if(!e || !p) return showToast("入力が不足しています", "error");
+
+      // 新規登録時のみ、メールアドレスの制限チェックを行う
+      if(isUp) {
+        const isAllowedEmail = ALLOWED_EMAILS.includes(e);
+        const isAllowedDomain = e.endsWith("@nerima-edu.jp");
+
+        // リストにも入っておらず、学校用ドメインでもない場合はブロック！
+        if(!isAllowedEmail && !isAllowedDomain) {
+          return showToast("許可されたメールアドレス（または学校用アドレス）のみ登録できます", "error");
+        }
+      }
+
+      try {
+        if(isUp) {
+          const n = document.getElementById("authName").value || "生徒";
+          const cr = await window.createUserWithEmailAndPassword(window.fbAuth, e, p);
+          uData.name = n; uData.currentWeekStr = getISOWeekString();
+          await saveUserData(cr.user.uid);
+          showToast("登録完了！", "success");
+        } else {
+          await window.signInWithEmailAndPassword(window.fbAuth, e, p);
+          showToast("ログイン成功", "success");
+        }
+      } catch(err) { showToast(err.message, "error"); }
+    }
+
+    async function logout() { await window.signOut(window.fbAuth); location.reload(); }
+
+    window.addEventListener('firebaseLoaded', () => {
+      window.onAuthStateChanged(window.fbAuth, async (u) => {
+        if(u) {
+          currentUser = u;
+          document.getElementById("authScreen").classList.add("hidden");
+          document.getElementById("mainHeader").classList.remove("hidden");
+          document.getElementById("mainContent").classList.remove("hidden");
+          await loadSystemData();
+          await loadUserData(u.uid);
+          await loadQuestions();
+          setupAdminUI(); updateHomeUI();
+          startFriendListeners(); // ← ここを追加！
+        } else {
+          currentUser = null;
+          document.getElementById("authScreen").classList.remove("hidden");
+          document.getElementById("mainHeader").classList.add("hidden");
+          document.getElementById("mainContent").classList.add("hidden");
+        }
+      });
+    });
+
+    // --- System Data (お知らせ＆単元管理) ---
+    async function loadSystemData() {
+      try {
+        const sSnap = await window.getDoc(window.doc(window.fbDb, 'artifacts', window.fbAppId, 'public', 'data', 'settings', 'global'));
+        if(sSnap.exists()) {
+          const d = sSnap.data();
+          subAdmins = d.admins || [DEFAULT_SUB_ADMIN];
+          eventSettings = d.event || { expMulti:1, message:"" };
+          explicitUnits = d.units || []; // 手動追加された単元リスト
+
+          // お知らせの表示
+          if(eventSettings.message) {
+            document.getElementById("globalMessageText").innerText = eventSettings.message;
+            document.getElementById("globalMessageArea").classList.remove("hidden");
+            document.getElementById("admGlobalMsg").value = eventSettings.message;
+          } else {
+            document.getElementById("globalMessageArea").classList.add("hidden");
+          }
+        }
+      } catch(e){ console.error(e); }
+    }
+
+    async function saveGlobalMessage() {
+      const msg = document.getElementById("admGlobalMsg").value.trim();
+      eventSettings.message = msg;
+      try {
+        await window.setDoc(window.doc(window.fbDb, 'artifacts', window.fbAppId, 'public', 'data', 'settings', 'global'), { event: eventSettings }, {merge:true});
+        showToast("お知らせを更新しました", "success");
+        if(msg) {
+          document.getElementById("globalMessageText").innerText = msg;
+          document.getElementById("globalMessageArea").classList.remove("hidden");
+        } else {
+          document.getElementById("globalMessageArea").classList.add("hidden");
+        }
+      } catch(e){ showToast("更新エラー", "error"); }
+    }
+
+    // --- User Data ---
+    function startHeartTimer() {
+      if(heartTimerInterval) clearInterval(heartTimerInterval);
+      heartTimerInterval = setInterval(() => {
+        if (uData.hearts < 5 && uData.lastHeartLoss) {
+          const passed = Date.now() - uData.lastHeartLoss;
+          if (passed >= 60 * 60 * 1000) { uData.hearts = 5; uData.lastHeartLoss = null; saveUserData(); updateHomeUI(); }
+          else updateHomeUI();
+        }
+      }, 1000);
+    }
+
+    async function loadUserData(uid) {
+      try {
+        const ref = window.doc(window.fbDb, 'artifacts', window.fbAppId, 'users', uid, 'profile', 'data');
+        const snap = await window.getDoc(ref);
+        if(snap.exists()) uData = { ...uData, ...snap.data() };
+        
+        if(!uData.unitProgress) uData.unitProgress = {}; if(!uData.gems) uData.gems = 0;
+        if(uData.hearts === undefined) uData.hearts = 5; if(!uData.activeItems) uData.activeItems = {};
+        if(!uData.avatar) uData.avatar = "😎"; if(!uData.dailyExp) uData.dailyExp = {};
+        
+        if(uData.totalCorrect === undefined) uData.totalCorrect = 0;
+        if(uData.vsWins === undefined) uData.vsWins = 0;
+        if(!uData.unlockedBadges) uData.unlockedBadges = [];
+
+        const today = new Date().toISOString().split('T')[0];
+        const currentWeek = getISOWeekString();
+        if(uData.currentWeekStr !== currentWeek) { uData.weekExp = 0; uData.currentWeekStr = currentWeek; }
+
+        if(uData.lastStudy && uData.lastStudy !== today) {
+          const diff = Math.round((new Date(today) - new Date(uData.lastStudy))/86400000);
+          if(diff === 1) uData.streak++;
+          else if(diff > 1) {
+            if(uData.activeItems.freeze) { delete uData.activeItems.freeze; uData.streak++; showToast("フリーズで連続記録を守りました", "info"); }
+            else uData.streak = 1;
+          }
+        }
+        if(uData.lastStudy !== today) { uData.lastStudy = today; saveUserData(uid); }
+        startHeartTimer();
+      } catch(e){}
+    }
+
+    async function saveUserData(uid = currentUser?.uid) {
+      if(!uid) return;
+      localStorage.setItem(`chusan_user_${uid}`, JSON.stringify(uData));
+      try { await window.setDoc(window.doc(window.fbDb, 'artifacts', window.fbAppId, 'users', uid, 'profile', 'data'), uData, {merge:true}); } catch(e){}
+    }
+
+    // --- Unit & Question Loading ---
+    function formatUnitHierarchy(origGroup) {
+      let subject = "理科"; let largeUnit = "その他"; let smallUnit = origGroup;
+      const normalized = (origGroup||"").replace(/:/g, "：");
+      const parts = normalized.split("：");
+      if (parts.length > 1) {
+        const afterSubject = parts.slice(1).join("：");
+        const splitMatch = afterSubject.match(/^(.*?)(：|[①②③④⑤⑥⑦⑧⑨⑩])(.*)$/);
+        if (splitMatch) { largeUnit = splitMatch[1].trim(); smallUnit = splitMatch[3].trim() || "全般"; }
+        else { largeUnit = afterSubject.trim(); smallUnit = "全般"; }
+      }
+      return { subject, largeUnit, smallUnit };
+    }
+
+async function loadQuestions() {
+      try {
+        const s = await window.getDocs(window.collection(window.fbDb, 'artifacts', window.fbAppId, 'public', 'data', 'questions'));
+        allQs = s.docs.map(d => {
+          const data = d.data();
+          return { id: d.id, ...data, hierarchy: formatUnitHierarchy(data.unitGroup || "") };
+        });
+        buildStudyDropdowns(); 
+        updateHomeUI();
+        if (typeof renderAdminUnitList === 'function') renderAdminUnitList();
+      } catch(e){ console.error(e); }
+    }
+
+    function buildStudyDropdowns() {
+      const sSel = document.getElementById("subjSelect");
+      const admSelect = document.getElementById("adminUnitFilter");
+      const aiGenSubj = document.getElementById("aiGenSubj"); // ★追加: AI生成用の教科セレクトボックスを取得
+      
+      if(sSel) sSel.innerHTML = `<option value="">--教科を選ぶ--</option>`;
+      if(admSelect) admSelect.innerHTML = `<option value="all">すべての単元を表示</option>`;
+      if(aiGenSubj) aiGenSubj.innerHTML = ``; // ★追加: 既存の選択肢（「理科」など）を一旦リセット
+      
+      // 問題からの抽出と手動追加分を統合（ここで合体！）
+      let allHierarchies = allQs.map(q => q.hierarchy);
+      allHierarchies = allHierarchies.concat(explicitUnits);
+
+      // 教科の抽出と追加
+      const subjects = [...new Set(allHierarchies.map(h => h.subject))].filter(Boolean);
+      subjects.forEach(s => { 
+        if(sSel) sSel.innerHTML += `<option value="${s}">${s}</option>`; 
+        if(aiGenSubj) aiGenSubj.innerHTML += `<option value="${s}">${s}</option>`; // ★追加: AI生成用にも教科を追加
+      });
+
+      // 管理者用のフィルターには大単元を入れておく
+      const largeUnits = [...new Set(allHierarchies.map(h => h.largeUnit))].filter(Boolean);
+      if(admSelect) {
+        largeUnits.forEach(lu => { admSelect.innerHTML += `<option value="${lu}">${lu}</option>`; });
+      }
+    }
+
+    function updateStudyDropdowns(level) {
+      const sVal = document.getElementById("subjSelect").value;
+      const lSel = document.getElementById("largeUnitSelect");
+      const smSel = document.getElementById("smallUnitSelect");
+      
+      let allHierarchies = allQs.map(q => q.hierarchy).concat(explicitUnits);
+      const filteredBySubj = allHierarchies.filter(h => h.subject === sVal);
+
+      if (level === 'subj') {
+        lSel.innerHTML = `<option value="">--大単元を選ぶ--</option>`;
+        smSel.innerHTML = `<option value="">--</option>`;
+        const larges = [...new Set(filteredBySubj.map(h => h.largeUnit))].filter(Boolean);
+        larges.forEach(lu => lSel.innerHTML += `<option value="${lu}">${lu}</option>`);
+      } else if (level === 'large') {
+        const lVal = lSel.value;
+        smSel.innerHTML = `<option value="">--小単元を選ぶ--</option>`;
+        const smalls = [...new Set(filteredBySubj.filter(h => h.largeUnit === lVal).map(h => h.smallUnit))].filter(Boolean);
+        smalls.forEach(su => smSel.innerHTML += `<option value="${su}">${su}</option>`);
+      }
+    }
+
+    // --- Chart & UI ---
+    let selectedAvatarTemp = "";
+    function selectAvatar(el, icon) { document.querySelectorAll('.avatar-option').forEach(n => n.classList.remove('selected')); el.classList.add('selected'); selectedAvatarTemp = icon; }
+    function saveProfile() {
+      if(document.getElementById("editProfileName").value.trim()) uData.name = document.getElementById("editProfileName").value.trim();
+      if(selectedAvatarTemp) uData.avatar = selectedAvatarTemp;
+      saveUserData(); updateHomeUI(); closeModal('modalProfile'); showToast("プロフィール更新", "success");
+    }
+
+    function updateHomeUI() {
+      const lvlInfo = getLevelInfo(uData.exp); uData.level = lvlInfo.level;
+      document.getElementById("dispName").innerText = uData.name; document.getElementById("userAvatar").innerText = uData.avatar;
+      document.getElementById("dispLevel").innerText = uData.level; document.getElementById("dispStreak").innerText = uData.streak;
+      document.getElementById("dispExp").innerText = lvlInfo.currentExp; document.getElementById("dispExpReq").innerText = lvlInfo.nextReq;
+      document.getElementById("expBar").style.width = `${(lvlInfo.currentExp / lvlInfo.nextReq) * 100}%`;
+      document.getElementById("dispGemsHeader").innerText = uData.gems; document.getElementById("dispHeartsHeader").innerText = uData.hearts;
+      document.getElementById("dispHeartsHome").innerText = uData.hearts;
+      
+      const timerDisp = document.getElementById("heartTimerDisp");
+      if (uData.hearts <= 0 && uData.lastHeartLoss) {
+        timerDisp.classList.remove("hidden"); const rem = (60*60*1000) - (Date.now() - uData.lastHeartLoss);
+        if (rem > 0) { const m = Math.floor(rem/60000); const s = Math.floor((rem%60000)/1000); timerDisp.innerText = `回復まで: ${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`; }
+        else timerDisp.innerText = "回復しました！";
+      } else timerDisp.classList.add("hidden");
+
+      document.getElementById("freezeIcon").classList.toggle("hidden", !uData.activeItems.freeze);
+      document.getElementById("cfgTestName").value = localConfig.tName; document.getElementById("cfgTestDate").value = localConfig.tDate;
+      document.getElementById("dispTestName").innerText = `${localConfig.tName}まで`;
+      const diff = Math.ceil((new Date(localConfig.tDate) - new Date())/86400000);
+      document.getElementById("dispTestDays").innerText = diff >= 0 ? diff : "--";
+
+      let revC = 0; Object.values(uData.reviews).forEach(r => { if(r.next <= Date.now()) revC++; });
+      const b = document.getElementById("reviewBadge");
+      if(revC>0){ b.innerText=revC; b.classList.remove("hidden"); } else b.classList.add("hidden");
+
+      renderUnitProgress(); drawExpChart();
+    }
+
+    function renderUnitProgress() {
+      const container = document.getElementById("unitProgressContainer");
+      if(allQs.length === 0) return container.innerHTML = `<div class="text-xs text-slate-400 col-span-full">問題データがありません</div>`;
+      const unitTotals = {}; allQs.forEach(q => { const lu = q.hierarchy.largeUnit; unitTotals[lu] = (unitTotals[lu]||0)+1; });
+      container.innerHTML = "";
+      for (const [unit, total] of Object.entries(unitTotals)) {
+        let correctCount = 0;
+        allQs.filter(q => q.hierarchy.largeUnit === unit).forEach(q => { if(uData.reviews[q.id] && uData.reviews[q.id].int > 1) correctCount++; });
+        const pct = Math.min(100, Math.round((correctCount / total) * 100)) || 0;
+        container.innerHTML += `<div class="flex flex-col items-center bg-slate-50 p-3 rounded-xl border border-slate-100 shadow-sm"><div class="pie-chart w-16 h-16 mb-2 shadow-inner" style="background: conic-gradient(#34d399 0% ${pct}%, #e2e8f0 ${pct}% 100%);"><span class="pie-chart-text text-[10px]">${pct}%</span></div><span class="text-[10px] font-bold text-slate-600 truncate w-full text-center">${unit}</span></div>`;
+      }
+    }
+    function drawExpChart() {
+      const canvas = document.getElementById('expChart'); if(!canvas) return;
+      const ctx = canvas.getContext('2d'); ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const labels = []; const dataPoints = [];
+      for(let i=6; i>=0; i--) { const d = new Date(); d.setDate(d.getDate() - i); labels.push(`${d.getMonth()+1}/${d.getDate()}`); dataPoints.push(uData.dailyExp[d.toISOString().split('T')[0]] || 0); }
+      const maxExp = Math.max(...dataPoints, 100); const padding = 20; const width = canvas.width - padding*2; const height = canvas.height - padding*2 - 15;
+      ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1; ctx.beginPath();
+      ctx.moveTo(padding, padding+height); ctx.lineTo(padding+width, padding+height); ctx.stroke();
+      ctx.strokeStyle = '#3b82f6'; ctx.lineWidth = 3; ctx.beginPath();
+      dataPoints.forEach((exp, i) => { const x = padding + (i*(width/6)); const y = padding + height - (exp/maxExp)*height; if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); });
+      ctx.stroke();
+      ctx.fillStyle = '#1e293b'; ctx.font = '10px sans-serif'; ctx.textAlign = 'center';
+      dataPoints.forEach((exp, i) => {
+        const x = padding + (i*(width/6)); const y = padding + height - (exp/maxExp)*height;
+        ctx.fillStyle = '#3b82f6'; ctx.beginPath(); ctx.arc(x,y,4,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle = '#64748b'; ctx.fillText(labels[i], x, padding+height+15);
+      });
+    }
+
+    // --- Core Quiz Logic ---
+    function startQuiz(type, targetQId = null) {
+      if (uData.hearts <= 0) return showToast("ハートがありません", "error");
+      if (allQs.length === 0) return showToast("問題がありません", "error");
+      
+      let qs = []; qState.isReviewDrill = false; document.getElementById("qDrillBadge").classList.add("hidden");
+      if(targetQId) { qs = [allQs.find(q=>q.id===targetQId)]; }
+      else if(type==='unit') {
+        const sVal = document.getElementById("smallUnitSelect").value;
+        if(!sVal) return showToast("単元を選択してください", "warning");
+        qs = allQs.filter(q => q.hierarchy.smallUnit === sVal).sort(()=>0.5-Math.random()).slice(0,10);
+      }
+      else if(type==='test') { qs = [...allQs].sort(()=>0.5-Math.random()).slice(0,10); }
+      else if(type==='reviewDrill') {
+        const now = Date.now();
+        qs = allQs.filter(q => uData.reviews[q.id] && uData.reviews[q.id].next <= now).sort(()=>0.5-Math.random()).slice(0,10);
+        if(qs.length === 0) return showToast("復習する問題なし", "info");
+        qState.isReviewDrill = true; document.getElementById("qDrillBadge").classList.remove("hidden");
+      }
+      if(!qs.length) return showToast("該当問題なし", "warning");
+      
+      qState.active = true; qState.isFinished = false; qState.list = qs; qState.idx = 0; qState.score = 0; qState.getExp = 0; qState.getGem = 0; qState.time = 600;
+      if(type==='test') { document.getElementById("qTimer").classList.remove("hidden"); qState.timer = setInterval(()=>{ qState.time--; document.getElementById("qTimeVal").innerText = qState.time; if(qState.time<=0) endQuiz(); }, 1000); }
+      else document.getElementById("qTimer").classList.add("hidden");
+      switchTab('quiz'); renderQ();
+    }
+    
+    function renderQ() {
+      const q = qState.list[qState.idx];
+      // 目標は10問「正解」することに変更
+      const targetScore = Math.min(10, qState.list.length);
+      document.getElementById("qProgress").innerText = `正解: ${qState.score} / ${targetScore}問`;
+      document.getElementById("qTag").innerText = q.hierarchy.smallUnit || q.hierarchy.largeUnit;
+      document.getElementById("qText").innerText = q.question;
+      document.getElementById("qFeedback").classList.add("hidden");
+      
+      const opt = document.getElementById("qOptions"); 
+      opt.innerHTML = ""; opt.classList.remove("hidden"); 
+      [...q.options].sort(()=>0.5-Math.random()).forEach(o => {
+        const b = document.createElement("button");
+        b.className = "w-full text-left p-4 bg-white border rounded-xl font-bold shadow-sm hover:bg-slate-50 transition";
+        b.innerText = o; 
+        b.onclick = () => checkAns(o===q.answer, q); 
+        opt.appendChild(b);
+      });
+
+      if(qState.timer) clearInterval(qState.timer);
+      if(qState.isReviewDrill) {
+        document.getElementById("qTimer").classList.add("hidden");
+        document.getElementById("qDrillBadge").classList.remove("hidden");
+      } else {
+        document.getElementById("qTimer").classList.remove("hidden");
+        document.getElementById("qDrillBadge").classList.add("hidden");
+        let t = 600; 
+        document.getElementById("qTimeVal").innerText = t;
+        qState.timer = setInterval(()=>{
+          t--; document.getElementById("qTimeVal").innerText = t;
+          if(t<=0) { clearInterval(qState.timer); endQuiz(); }
+        }, 1000);
+      }
+    }
+
+    function checkAns(isOk, q) {
+      const opts = document.getElementById("qOptions");
+      // 【チート対策】一度クリックしたら全ての選択肢を完全に無効化する
+      Array.from(opts.children).forEach(btn => {
+        btn.disabled = true;
+        btn.onclick = null; // イベントリスナーも消去して連打を確実ブロック
+      });
+      
+      let multi = eventSettings.expMulti || 1; 
+      if(uData.activeItems.exp2x && uData.activeItems.exp2x > Date.now()) multi *= 2;
+      
+      const fb = document.getElementById("qFeedback"); 
+      fb.classList.remove("hidden");
+      const nextBtn = document.getElementById("btnNextQ");
+      nextBtn.classList.remove("hidden");
+      
+      if(isOk) {
+        qState.score++; 
+        qState.getExp += (qState.isReviewDrill ? 30 : 20) * multi;
+        uData.totalCorrect++; 
+        if (typeof checkBadges === 'function') checkBadges(); 
+
+        let r = uData.reviews[q.id] || { int:1 }; 
+        r.int = (r.int===1?3:r.int===3?7:14); 
+        r.next = Date.now() + (r.int * 86400000); 
+        uData.reviews[q.id] = r;
+        
+        fb.className = "mt-6 p-4 rounded-xl border space-y-2 text-sm bg-emerald-50 border-emerald-200";
+        document.getElementById("fbTitle").innerHTML = `<span class="text-emerald-600"><i class="fa-solid fa-circle-check"></i> 正解!</span>`;
+        document.getElementById("fbAns").innerText = q.answer;
+        document.getElementById("fbExp").innerText = q.explanation || "解説なし";
+
+        // 対戦モードの進捗を更新
+        if (matchState.roomId && typeof updateMatchProgress === 'function') updateMatchProgress(qState.score);
+
+        nextBtn.innerText = "次へ";
+        nextBtn.disabled = false;
+        nextBtn.className = "w-full bg-blue-600 text-white py-3 rounded-xl font-bold mt-2 shadow hover:bg-blue-700 transition";
+
+      } else {
+        uData.hearts = Math.max(0, uData.hearts - 1); 
+        if(uData.hearts===0) uData.lastHeartLoss = Date.now();
+        saveUserData(); updateHomeUI();
+        
+        let r = uData.reviews[q.id] || { int:1 }; 
+        r.int = 1; r.next = Date.now() + 86400000; 
+        uData.reviews[q.id] = r;
+        
+        fb.className = "mt-6 p-4 rounded-xl border space-y-2 text-sm bg-red-50 border-red-200";
+        document.getElementById("fbTitle").innerHTML = `<span class="text-red-600"><i class="fa-solid fa-xmark"></i> 不正解... 3秒ペナルティ！</span>`;
+        document.getElementById("fbAns").innerText = q.answer;
+        document.getElementById("fbExp").innerText = q.explanation || "解説なし";
+
+        // 【バグ修正】不正解時にリストに問題を追加する処理を削除し、インデックスだけ戻すことで問題数を固定化
+        // 代わりに、同じ問題をもう一度出題するか、ランダムな問題に差し替える
+        if (allQs.length > 0) {
+          qState.list[qState.idx] = allQs[Math.floor(Math.random() * allQs.length)];
+          qState.idx--; // 次のステップで idx++ されるので、ここで引いておく
+        }
+
+        nextBtn.disabled = true;
+        nextBtn.className = "w-full bg-slate-400 text-white py-3 rounded-xl font-bold mt-2 shadow cursor-not-allowed transition";
+        let timeLeft = 3;
+        nextBtn.innerText = `ペナルティ中... ${timeLeft}秒`;
+        
+        const penaltyTimer = setInterval(() => {
+          timeLeft--;
+          nextBtn.innerText = `ペナルティ中... ${timeLeft}秒`;
+          if (timeLeft <= 0) {
+            clearInterval(penaltyTimer);
+            nextBtn.disabled = false;
+            nextBtn.className = "w-full bg-blue-600 text-white py-3 rounded-xl font-bold mt-2 shadow hover:bg-blue-700 transition";
+            nextBtn.innerText = "次の問題へ";
+          }
+        }, 1000);
+      }
+    }
+
+    function nextQuestion() {
+      document.getElementById("qFeedback").classList.add("hidden");
+      qState.idx++;
+      
+      // 【バグ修正】目標スコアは10、ただし問題リストの最大数を超えないようにする
+      const targetScore = Math.min(10, qState.list.length);
+      
+      // ハートが0になった、目標正解数に達した、または問題リストの最後まで行った場合は終了
+      if(uData.hearts <= 0 || qState.score >= targetScore || qState.idx >= qState.list.length) { 
+        endQuiz(); 
+      } else { 
+        renderQ(); 
+      }
+    }
+
+    function endQuiz() {
+      qState.isFinished = true;
+      if(qState.timer) clearInterval(qState.timer);
+      
+      if (matchState.roomId) {
+        showToast("10問正解！相手の終了を待っています...", "info");
+        document.getElementById("btnNextQ").innerText = "相手を待機中...";
+        document.getElementById("btnNextQ").disabled = true;
+        document.getElementById("btnNextQ").className = "w-full bg-purple-400 text-white py-3 rounded-xl font-bold mt-2 shadow cursor-not-allowed";
+        document.getElementById("qFeedback").classList.remove("hidden");
+        
+        // 【重要】ここで対戦ルームのステータスを「完了」に更新する処理を呼び出す
+        if (typeof finishMatch === 'function') {
+          finishMatch();
+        }
+        return;
+      }
+
+      // 通常モードの終了処理
+      uData.exp += qState.getExp;
+      qState.getGem = Math.floor(qState.score / 2);
+      uData.gems += qState.getGem;
+      
+      let lvlInfo = getLevelInfo(uData.exp);
+      if(lvlInfo.level > uData.level) {
+        uData.level = lvlInfo.level;
+        showToast(`レベルアップ！ Lv.${uData.level}`, "success");
+        try { confetti({particleCount: 150, spread: 80, origin: {y: 0.6}}); } catch(e){}
+      }
+      uData.weekExp += qState.getExp; 
+      uData.dailyExp[new Date().toISOString().split('T')[0]] = (uData.dailyExp[new Date().toISOString().split('T')[0]] || 0) + qState.getExp;
+      uData.lastStudy = new Date().toISOString().split('T')[0];
+      
+      document.getElementById("resScore").innerText = qState.score;
+      document.getElementById("resTotal").innerText = 10; // 固定で10問と表示
+      document.getElementById("resExp").innerText = qState.getExp;
+      document.getElementById("resGem").innerText = qState.getGem;
+      
+      saveUserData(); updateHomeUI(); switchTab('result');
+    }
+
+    // --- Data & Settings (テスト目標設定の保存) ---
+    function saveConfig() {
+      const newTestName = document.getElementById("cfgTestName").value.trim();
+      const newTestDate = document.getElementById("cfgTestDate").value;
+
+      // 入力が空っぽの場合は警告を出す（エラーハンドリング）
+      if (!newTestName || !newTestDate) {
+        return showToast("テスト名と日付を両方入力してね！", "warning");
+      }
+
+      // ローカルの変数に新しい値をセット
+      localConfig.tName = newTestName;
+      localConfig.tDate = newTestDate;
+
+      // ブラウザの保存領域（LocalStorage）にデータを書き込む
+      localStorage.setItem("chusan_local_conf", JSON.stringify(localConfig));
+
+      // ホーム画面の表示をすぐに更新する
+      updateHomeUI();
+
+      // 成功メッセージを表示
+      showToast("テスト設定を保存したよ！", "success");
+    }
+
+    // --- Features: AI Chatbot (Phase 3) ---
+    function renderChat() {
+      const tabBox = document.getElementById("chatTabContainer");
+      tabBox.innerHTML = "";
+      chatTabs.forEach(t => {
+        const btn = document.createElement("button");
+        btn.className = `px-4 py-1 rounded-full whitespace-nowrap text-xs font-bold border shadow-sm ${t.id === activeChatTab ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-600'}`;
+        btn.innerText = t.name;
+        btn.onclick = () => { activeChatTab = t.id; renderChat(); };
+        tabBox.appendChild(btn);
+      });
+
+      // 【追加】タブの最後に「＋追加」ボタンを配置
+      const addBtn = document.createElement("button");
+      addBtn.className = "px-3 py-1 rounded-full bg-slate-100 text-slate-500 hover:bg-emerald-100 hover:text-emerald-600 border shadow-sm text-xs font-bold flex items-center gap-1";
+      addBtn.innerHTML = '<i class="fa-solid fa-plus"></i> 追加';
+      addBtn.onclick = () => createNewChatTab();
+      tabBox.appendChild(addBtn);
+
+      const area = document.getElementById("chatMessageArea");
+      area.innerHTML = "";
+      const activeData = chatTabs.find(t => t.id === activeChatTab);
+      if(!activeData) return;
+      activeData.messages.forEach(m => {
+        const d = document.createElement("div");
+        if(m.role === 'user') {
+          d.className = "chat-bubble-me text-sm";
+          d.innerText = m.text;
+        } else {
+          d.className = "chat-bubble-ai text-sm flex gap-2";
+          d.innerHTML = `<i class="fa-solid fa-robot text-emerald-500 mt-1"></i> <div>${m.text.replace(/\n/g,'<br>')}</div>`;
+        }
+        area.appendChild(d);
+      });
+      area.scrollTop = area.scrollHeight;
+    }
+
+    function createNewChatTab() {
+      const id = 'chat_' + Date.now();
+      chatTabs.push({ id, name: `質問${chatTabs.length+1}`, messages: [{role:'model', text:'新しい質問ですね！何について知りたいですか？'}] });
+      activeChatTab = id; renderChat();
+    }
+
+    async function sendChatMessage() {
+      const inp = document.getElementById("chatInputText");
+      const text = inp.value.trim();
+      if(!text) return;
+      if(!apiKey) return showToast("APIキーが未設定です", "error");
+      
+      const activeData = chatTabs.find(t => t.id === activeChatTab);
+      activeData.messages.push({role: 'user', text});
+      inp.value = ""; renderChat();
+
+      // Gemini 呼び出し
+      try {
+        const contents = activeData.messages.map(m => ({
+          role: m.role,
+          parts: [{ text: m.text }]
+        }));
+        // System instruction: 中学生に優しく教える先生
+        const payload = {
+          system_instruction: { parts: [{text: "あなたは中学生を教える優しくて親しみやすい家庭教師です。LINEのようなポップなトーンで、長すぎずわかりやすく答えてください。"}] },
+          contents: contents
+        };
+
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${apiKey}`, {
+          method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)
+        });
+        const data = await res.json();
+        const reply = data.candidates[0].content.parts[0].text;
+        activeData.messages.push({role: 'model', text: reply});
+      } catch(e) {
+        activeData.messages.push({role: 'model', text: '通信エラーが発生したみたい…。APIキーを確認してもう一度送ってみてね。'});
+      }
+      renderChat();
+    }
+
+    // --- Features: AI Writing Training (Phase 3) ---
+    let currentWritingTopic = "";
+    async function generateWritingQuestion() {
+      const theme = document.getElementById("writingThemeInput").value.trim();
+      if(!theme) return showToast("テーマを入力してください", "warning");
+      if(!apiKey) return showToast("APIキーが未設定です", "error");
+
+      currentWritingTopic = theme;
+      document.getElementById("btnGenWriting").innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> 問題作成中...`;
+      
+      try {
+        const p = `中学生向けに、「${theme}」に関する記述問題（50文字程度で説明させる問題）を1つだけ出題してください。答えは書かずに、問題文のみを簡潔に提示してください。`;
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${apiKey}`, {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({contents:[{parts:[{text:p}]}]})
+        });
+        const d = await res.json();
+        const qText = d.candidates[0].content.parts[0].text.trim();
+        
+        document.getElementById("writingQuestionText").innerText = qText;
+        document.getElementById("writingStep1").classList.add("hidden");
+        document.getElementById("writingStep2").classList.remove("hidden");
+      } catch(e) { showToast("問題作成に失敗しました", "error"); }
+      document.getElementById("btnGenWriting").innerText = "問題を出題してもらう";
+    }
+
+    async function submitWritingAnswer() {
+      const ans = document.getElementById("writingAnswerInput").value.trim();
+      if(!ans) return showToast("答えを入力してください", "warning");
+      document.getElementById("btnSubmitWriting").innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> 採点中...`;
+      
+      try {
+        const q = document.getElementById("writingQuestionText").innerText;
+        const p = `あなたは中学生の優しい先生です。生徒が次の記述問題に答えました。
+問題: ${q}
+生徒の回答: ${ans}
+以下のJSONフォーマットで採点結果を出力してください。Bの優しさ重視で絶対に怒らず、「惜しい！ここはこう書くと完璧だよ！」とモチベーションを上げる解説を心がけてください。
+{"score": (5点満点の数値), "feedback": "優しい解説。採点基準も含めること。"}`;
+
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${apiKey}`, {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({
+            contents:[{parts:[{text:p}]}],
+            generationConfig: { responseMimeType: "application/json" }
+          })
+        });
+        const d = await res.json();
+        const result = JSON.parse(d.candidates[0].content.parts[0].text);
+        
+        document.getElementById("writingScore").innerText = result.score;
+        document.getElementById("writingFeedbackText").innerText = result.feedback;
+        
+        // EXP付与
+        const expGain = result.score * 10; 
+        document.getElementById("writingExpGain").innerText = `特訓ボーナス！ +${expGain} EXP`;
+        uData.exp += expGain; saveUserData(); updateHomeUI();
+
+        document.getElementById("writingStep2").classList.add("hidden");
+        document.getElementById("writingStep3").classList.remove("hidden");
+      } catch(e) { showToast("採点エラー", "error"); }
+      document.getElementById("btnSubmitWriting").innerText = "採点してもらう";
+    }
+
+    function resetWritingTraining() {
+      document.getElementById("writingThemeInput").value = "";
+      document.getElementById("writingAnswerInput").value = "";
+      document.getElementById("writingStep3").classList.add("hidden");
+      document.getElementById("writingStep1").classList.remove("hidden");
+    }
+
+    // --- Admin Functions (強化版) ---
+    function setupAdminUI() {
+      const email = currentUser.email;
+      const isMainAdmin = MAIN_ADMINS.includes(email);
+      const isSubAdmin = subAdmins.includes(email) || isMainAdmin;
+
+      if(isSubAdmin) {
+        document.getElementById("adminBtn").classList.remove("hidden");
+        document.getElementById("inputApiKey").value = apiKey;
+        if(isMainAdmin) document.getElementById("mainAdminBlocks").classList.remove("hidden");
+      }
+      document.getElementById("editProfileName").value = uData.name;
+    }
+
+    // 【追加】APIキーを保存する関数
+function saveApiKey() {
+  const key = document.getElementById("inputApiKey").value.trim();
+  if (key) {
+    apiKey = key;
+    // ローカルストレージ（ブラウザの記憶領域）に保存して、次回も使えるようにする
+    localStorage.setItem("gemini_api_key", apiKey);
+    showToast("APIキーを保存しました！✨", "success");
+  } else {
+    showToast("APIキーを入力してね", "warning");
+  }
+}
+
+    async function addUnitHierarchy() {
+      const sub = document.getElementById("admUnitSubj").value.trim();
+      const lg = document.getElementById("admUnitLarge").value.trim();
+      const sm = document.getElementById("admUnitSmall").value.trim();
+      if(!sub || !lg || !sm) return showToast("すべて入力してください", "warning");
+
+      explicitUnits.push({ subject: sub, largeUnit: lg, smallUnit: sm });
+      try {
+        await window.setDoc(window.doc(window.fbDb, 'artifacts', window.fbAppId, 'public', 'data', 'settings', 'global'), { units: explicitUnits }, {merge:true});
+        showToast("単元を追加しました", "success");
+        renderAdminUnitList(); 
+        buildStudyDropdowns(); // ここをPhase3の新しい関数名に修正！
+      } catch(e) { showToast("保存エラー", "error"); }
+    }
+
+    function renderAdminUnitList() {
+      const list = document.getElementById("adminUnitList");
+      if(!list) return;
+      list.innerHTML = "";
+      explicitUnits.forEach((u, i) => {
+        list.innerHTML += `<div class="flex justify-between border-b py-1"><span>[${u.subject}] ${u.largeUnit} > ${u.smallUnit}</span><button onclick="removeExplicitUnit(${i})" class="text-red-500"><i class="fa-solid fa-trash"></i></button></div>`;
+      });
+      if(explicitUnits.length === 0) list.innerHTML = "手動追加された単元はありません。";
+    }
+
+    async function removeExplicitUnit(i) {
+      if(!confirm("削除しますか？")) return;
+      explicitUnits.splice(i, 1);
+      try {
+        await window.setDoc(window.doc(window.fbDb, 'artifacts', window.fbAppId, 'public', 'data', 'settings', 'global'), { units: explicitUnits }, {merge:true});
+        renderAdminUnitList(); 
+        buildStudyDropdowns(); // ここも修正！
+        showToast("削除しました", "success");
+      } catch(e) {}
+    }
+
+    // AI/Self Questions, Shop, etc. keeping same structure...
+    async function submitSelfQuestion() {
+      const sub = document.getElementById("sqSubj").value.trim(); const lUnit = document.getElementById("sqLargeUnit").value.trim(); const sUnit = document.getElementById("sqSmallUnit").value.trim();
+      const qText = document.getElementById("sqQuestion").value.trim(); const opt1 = document.getElementById("sqOpt1").value.trim(); const opt2 = document.getElementById("sqOpt2").value.trim();
+      const opt3 = document.getElementById("sqOpt3").value.trim(); const opt4 = document.getElementById("sqOpt4").value.trim(); const exp = document.getElementById("sqExplanation").value.trim();
+      if(!sub || !lUnit || !sUnit || !qText || !opt1 || !opt2 || !opt3 || !opt4) return showToast("項目を入力してください", "error");
+      const qData = { id: `self_${Date.now()}`, subject: sub, unitGroup: `${sub}：${lUnit}：${sUnit}`, question: qText, options: [opt1, opt2, opt3, opt4], answer: opt1, explanation: exp || "解説なし", author: uData.name, type: 'choice', createdAt: Date.now() };
+      try {
+        await window.setDoc(window.doc(window.fbDb, 'artifacts', window.fbAppId, 'public', 'data', 'pending_questions', qData.id), qData);
+        showToast("送信しました！管理者の承認をお待ちください", "success"); closeModal('modalSelfQuestion');
+      } catch(e) { showToast("送信失敗", "error"); }
+    }
+
+    async function loadPendingQuestions() {
+      const list = document.getElementById("adminPendingQList"); list.innerHTML = "読込中...";
+      try {
+        const s = await window.getDocs(window.collection(window.fbDb, 'artifacts', window.fbAppId, 'public', 'data', 'pending_questions'));
+        pendingQs = s.docs.map(d => d.data());
+        if(pendingQs.length === 0) return list.innerHTML = "<div class='p-2 text-slate-400'>未承認の問題はありません。</div>";
+        list.innerHTML = "";
+        pendingQs.forEach(q => {
+          list.innerHTML += `<div class="border-b pb-2 mb-2"><div class="font-bold text-blue-600">[${q.unitGroup}]</div><div class="mb-1">${q.question}</div><div class="text-slate-500 mb-1">正解: ${q.answer} <br>作成者: ${q.author}</div><div class="flex gap-2"><button onclick="approveQuestion('${q.id}', true)" class="bg-emerald-500 text-white px-3 py-1 rounded shadow">承認</button><button onclick="approveQuestion('${q.id}', false)" class="bg-red-500 text-white px-3 py-1 rounded shadow">却下</button></div></div>`;
+        });
+      } catch(e) {}
+    }
+    async function approveQuestion(id, isApprove) {
+      if(!confirm(isApprove ? "追加しますか？" : "削除しますか？")) return;
+      try {
+        const qData = pendingQs.find(q => q.id === id);
+        if(isApprove && qData) await window.setDoc(window.doc(window.fbDb, 'artifacts', window.fbAppId, 'public', 'data', 'questions', id), qData);
+        await window.deleteDoc(window.doc(window.fbDb, 'artifacts', window.fbAppId, 'public', 'data', 'pending_questions', id));
+        showToast(isApprove ? "承認しました" : "却下しました", "success");
+        await loadPendingQuestions(); if(isApprove) await loadQuestions();
+      } catch(e) {}
+    }
+
+    function renderAdminQuestionList() {
+      const f = document.getElementById("adminUnitFilter").value; const list = document.getElementById("adminQList"); list.innerHTML = "";
+      let filtered = f === "all" ? allQs : allQs.filter(q => q.hierarchy.largeUnit === f);
+      if(filtered.length === 0) return list.innerHTML = "問題がありません";
+      filtered.forEach(q => { list.innerHTML += `<div class="flex justify-between border-b pb-1 mb-1"><span class="truncate w-3/4"><span class="text-blue-500 font-bold">[${q.hierarchy.smallUnit}]</span> ${q.question}</span><button onclick="deleteQuestion('${q.id}')" class="text-red-500"><i class="fa-solid fa-trash"></i></button></div>`; });
+    }
+    async function deleteQuestion(id) {
+      if(!confirm("削除しますか？")) return;
+      try { await window.deleteDoc(window.doc(window.fbDb, 'artifacts', window.fbAppId, 'public', 'data', 'questions', id)); allQs = allQs.filter(q => q.id !== id); renderAdminQuestionList(); showToast("削除しました", "success"); } catch(e) {}
+    }
+
+    async function manageAdminRole(action) {
+      const email = document.getElementById("adminTargetEmail").value.trim();
+      if(!email) return;
+      if(action==='add' && !subAdmins.includes(email)) subAdmins.push(email);
+      if(action==='remove') subAdmins = subAdmins.filter(a => a !== email);
+      try { await window.setDoc(window.doc(window.fbDb, 'artifacts', window.fbAppId, 'public', 'data', 'settings', 'global'), { admins: subAdmins }, {merge:true}); showToast("更新しました", "success"); } catch(e) {}
+    }
+
+    async function generateAIQuestions() {
+      if(!apiKey) return showToast("右上の鍵ボタンからGemini APIキーを設定してください", "error");
+      
+      const btn = document.getElementById("btnAiGen");
+      const sub = document.getElementById("aiGenSubj").value;
+      const unitRaw = document.getElementById("aiGenUnit").value.trim();
+      const num = parseInt(document.getElementById("aiGenNum").value) || 10;
+      
+      if(!sub) return showToast("教科を選択してください", "warning");
+      if(!unitRaw) return showToast("単元名（例: 運動とエネルギー:力のつり合い）を入力してください", "warning");
+      
+      const unitGroup = `${sub}：${unitRaw}`;
+      const originalBtnHtml = btn.innerHTML;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> 問題生成中...`;
+      btn.disabled = true;
+
+      // ★追加：学校PC対策（15秒で通信をタイムアウトさせる安全装置）
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 15000);
+
+      try {
+        const prompt = `あなたは中学校のベテラン塾講師です。中学3年生向けの「${sub}」の単元「${unitRaw}」に関する定期テスト対策の4択問題を${num}問作成してください。
+【重要ルール】
+・出力は必ず純粋なJSON配列のみとし、挨拶やマークダウン記号(\`\`\`jsonなど)は含めないでください。
+・options配列の1番目(インデックス0)に必ず正解を入れ、2〜4番目に紛らわしい誤答を入れてください。
+・answerにはoptionsの1番目と全く同じ文字列を入れてください。
+フォーマット:
+[{"question":"問題文","options":["正解","誤答1","誤答2","誤答3"],"answer":"正解","explanation":"中学生にも分かりやすい丁寧な解説"}]`;
+
+        // ★修正：実在する最新モデル「gemini-3.8-flash」に変更し、安全装置(signal)をセット
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${apiKey}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: "application/json" }
+          }),
+          signal: controller.signal // ここでタイムアウトと連携！
+        });
+
+        clearTimeout(timeoutId); // 無事に通信できたらタイマーを解除する
+
+        const data = await res.json();
+
+        if (!res.ok || data.error) {
+          throw new Error(data.error ? data.error.message : `通信エラー (ステータス: ${res.status})`);
+        }
+
+        let rawText = data.candidates[0].content.parts[0].text;
+        rawText = rawText.replace(/```json/gi, "").replace(/```/g, "").trim();
+        const qs = JSON.parse(rawText);
+
+        if (!Array.isArray(qs)) {
+          throw new Error("AIが正しいリスト形式で問題を返しませんでした。もう一度お試しください。");
+        }
+
+        let count = 0;
+        const ref = window.collection(window.fbDb, 'artifacts', window.fbAppId, 'public', 'data', 'questions');
+        
+        for (let q of qs) {
+          if (!q.question || !Array.isArray(q.options) || q.options.length < 4) continue;
+          
+          const newQ = {
+            id: `ai_${Date.now()}_${Math.floor(Math.random() * 100000)}`,
+            subject: sub,
+            unitGroup: unitGroup,
+            question: q.question,
+            options: q.options.slice(0, 4),
+            answer: q.answer || q.options[0],
+            explanation: q.explanation || "解説なし",
+            type: 'choice',
+            createdAt: Date.now()
+          };
+          
+          await window.setDoc(window.doc(ref, newQ.id), newQ);
+          count++;
+        }
+
+        if (count > 0) {
+          showToast(`大成功！${count}問生成してデータベースに追加しました！`, "success");
+          document.getElementById("aiGenUnit").value = ""; 
+          await loadQuestions(); 
+          renderAdminQuestionList(); 
+        } else {
+          showToast("有効な問題が作成されませんでした。単元名を変えて試してください。", "warning");
+        }
+
+      } catch (e) {
+        console.error("AI問題生成エラー詳細:", e);
+        // ★追加：エラーの原因を判定して、優しく教えてあげる
+        if (e.name === 'AbortError') {
+          showToast("通信がタイムアウトしました。学校のPCの制限に引っかかっている可能性があります。", "error");
+        } else {
+          showToast(`生成失敗: ${e.message}`, "error");
+        }
+      } finally {
+        // ★重要：どんなエラーが起きても、絶対にボタンを元の状態に戻す（固まるのを防ぐ）
+        btn.innerHTML = originalBtnHtml;
+        btn.disabled = false;
+      }
+    }
+
+    async function generateAndRunCode() {
+      if(!apiKey) return; const prompt = document.getElementById("aiDevPrompt").value.trim(); if(!prompt) return;
+      const btn = document.getElementById("btnAiDev"); const resBox = document.getElementById("aiDevResult");
+      btn.innerText = "生成中..."; btn.disabled=true;
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${apiKey}`, {
+          method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({contents:[{parts:[{text:`次の指示に基づき、ブラウザで実行可能なJavaScript処理を生成せよ。純粋なJSコード文字列のみ出力せよ。\n指示: ${prompt}`}]}]})
+        });
+        const code = (await res.json()).candidates[0].content.parts[0].text.replace(/```javascript|```/g,"").trim();
+        resBox.innerText = code; resBox.classList.remove("hidden"); eval(code); showToast("実行しました", "success");
+      } catch(e) {}
+      btn.innerText = "コード生成＆実行"; btn.disabled=false;
+    }
+    // --- 修正②：復習（忘却曲線）機能の実装 ---
+    function renderReview() {
+      const list = document.getElementById("reviewList");
+      const btn = document.getElementById("btnReviewDrill");
+      list.innerHTML = "";
+      
+      const now = Date.now();
+      // uData.reviews に保存されている問題のうち、次回復習時間が「今」を過ぎているものを抽出
+      const reviewQs = allQs.filter(q => uData.reviews[q.id] && uData.reviews[q.id].next <= now);
+      
+      if (reviewQs.length > 0) {
+        btn.classList.remove("hidden");
+        btn.innerText = `🔥 まとめて復習ドリル開始 (残り ${reviewQs.length} 問)`;
+        reviewQs.forEach(q => {
+          list.innerHTML += `<div class="p-3 bg-white border rounded-xl shadow-sm text-sm mb-2"><span class="text-amber-500 font-bold"><i class="fa-solid fa-clock-rotate-left"></i> 復習タイミング:</span> ${q.question}</div>`;
+        });
+      } else {
+        btn.classList.add("hidden");
+        list.innerHTML = `<div class="text-center text-slate-500 text-sm py-4">今すぐ復習する問題はありません！<br>素晴らしいペースです✨</div>`;
+      }
+    }
+    
+    function startReviewDrill() {
+      startQuiz('reviewDrill'); // まとめて復習ドリルを開始
+    }
+
+    // --- 修正③：ショップ機能の実装 ---
+    function updateShopUI() {
+      // ジェムの所持数をUIに反映
+      document.getElementById("dispGemsShop").innerText = uData.gems || 0;
+      
+      // フリーズアイテムの所持状態を更新
+      const freezeStatus = document.getElementById("status-freeze");
+      if(uData.activeItems && uData.activeItems.freeze) {
+        freezeStatus.classList.remove("hidden");
+      } else {
+        freezeStatus.classList.add("hidden");
+      }
+      
+      // EXP2倍チケットの所持状態を更新
+      const exp2xStatus = document.getElementById("status-exp2x");
+      if(uData.activeItems && uData.activeItems.exp2x && uData.activeItems.exp2x > Date.now()) {
+        exp2xStatus.classList.remove("hidden");
+        const hoursLeft = Math.ceil((uData.activeItems.exp2x - Date.now()) / (1000 * 60 * 60));
+        exp2xStatus.innerText = `発動中！(残り約${hoursLeft}時間)`;
+      } else {
+        exp2xStatus.classList.add("hidden");
+      }
+    }
+
+    function buyItem(itemType, cost) {
+      if ((uData.gems || 0) < cost) {
+        return showToast("ジェムが足りないよ！勉強して集めよう！", "error");
+      }
+      
+      if (itemType === 'heart') {
+        if (uData.hearts >= 5) return showToast("ハートはすでに満タンだよ！", "info");
+        uData.hearts = 5;
+        uData.lastHeartLoss = null; // 回復タイマーをリセット
+      } else if (itemType === 'freeze') {
+        if (uData.activeItems.freeze) return showToast("すでに連続フリーズを持ってるよ！", "info");
+        uData.activeItems.freeze = true;
+      } else if (itemType === 'exp2x') {
+        const currentExp2x = uData.activeItems.exp2x || Date.now();
+        // 今の時間、または既存の有効期限から24時間（24*60*60*1000ミリ秒）延長
+        uData.activeItems.exp2x = Math.max(currentExp2x, Date.now()) + (24 * 60 * 60 * 1000); 
+      }
+      
+      // ジェムを消費して保存
+      uData.gems -= cost;
+      saveUserData();
+      updateHomeUI(); // ホームのジェム表示も更新
+      updateShopUI(); // ショップ画面も更新
+      showToast("アイテムを購入しました！", "success");
+    }
+
+    // --- 修正④：ランキング機能の実装 ---
+    async function updateRankingData() {
+      const tbody = document.getElementById("rankingBody");
+      tbody.innerHTML = `<tr><td colspan="3" class="p-3 text-center text-slate-500"><i class="fa-solid fa-spinner fa-spin"></i> 読み込み中...</td></tr>`;
+      
+      try {
+        const currentWeek = getISOWeekString();
+        // Firebaseから今週のランキングデータを取得
+        const q = window.query(window.collection(window.fbDb, 'artifacts', window.fbAppId, 'public', 'data', 'rankings'), window.where("weekStr", "==", currentWeek));
+        const snap = await window.getDocs(q);
+        
+        let ranks = [];
+        snap.forEach(doc => ranks.push(doc.data()));
+        
+        // 週間EXPが多い順に並び替え
+        ranks.sort((a, b) => b.weekExp - a.weekExp);
+        
+        tbody.innerHTML = "";
+        ranks.forEach((r, i) => {
+          let rankIcon = `${i+1}位`;
+          if(i === 0) rankIcon = `<i class="fa-solid fa-crown text-yellow-500 text-lg"></i>`;
+          else if(i === 1) rankIcon = `<i class="fa-solid fa-medal text-slate-400 text-lg"></i>`;
+          else if(i === 2) rankIcon = `<i class="fa-solid fa-medal text-amber-600 text-lg"></i>`;
+          
+          const isMe = r.name === uData.name ? 'bg-blue-50 font-bold' : '';
+          tbody.innerHTML += `<tr class="${isMe} border-b"><td class="p-3">${rankIcon}</td><td class="p-3">${r.name}</td><td class="p-3 text-blue-600 font-bold">${r.weekExp} EXP</td></tr>`;
+        });
+        
+        if(ranks.length > 0) {
+          document.getElementById("prevChampName").innerText = ranks[0].name; // 今週のトップをチャンピオンに表示
+        } else {
+          tbody.innerHTML = `<tr><td colspan="3" class="p-3 text-center text-slate-500">まだ今週のデータがありません</td></tr>`;
+        }
+      } catch(e) {
+        tbody.innerHTML = `<tr><td colspan="3" class="p-3 text-center text-red-500">ランキングの取得に失敗しました</td></tr>`;
+      }
+    }
+
+    // --- Features: Friend & Social (Phase 4) ---
+    let unsubPending = null;
+    let unsubFriends = null;
+    let unsubChat = null;
+    let currentChatId = null;
+
+    // 1. フレンド監視の開始（リアルタイム + 学校PCエラー回避）
+    function startFriendListeners() {
+      // 承認待ちの監視
+      const reqRef = window.collection(window.fbDb, 'artifacts', window.fbAppId, 'public', 'data', 'friend_requests');
+      const qPending = window.query(reqRef, window.where("toEmail", "==", currentUser.email), window.where("status", "==", "pending"));
+      
+      try {
+        unsubPending = window.onSnapshot(qPending, (snap) => {
+          document.getElementById("friendNetworkWarning").classList.add("hidden");
+          renderPending(snap.docs);
+        }, (error) => {
+          console.warn("ネットワーク制限のためonSnapshotがブロックされました。手動更新モードに切り替えます。");
+          document.getElementById("friendNetworkWarning").classList.remove("hidden");
+        });
+      } catch(e) { document.getElementById("friendNetworkWarning").classList.remove("hidden"); }
+
+      // 成立済みフレンドの監視
+      const friRef = window.collection(window.fbDb, 'artifacts', window.fbAppId, 'public', 'data', 'friendships');
+      const qFriends = window.query(friRef, window.where("users", "array-contains", currentUser.uid));
+      
+      try {
+        unsubFriends = window.onSnapshot(qFriends, (snap) => {
+          renderFriends(snap.docs);
+        }, (error) => { /* fallback handled by manual button */ });
+      } catch(e) { }
+    }
+
+    // 2. フレンド申請を送る
+    async function sendFriendRequest() {
+      const email = document.getElementById("friendEmailInput").value.trim();
+      if(!email) return showToast("友達のメールアドレスを入力してね", "warning");
+      if(email === currentUser.email) return showToast("自分には送れないよ！", "warning");
+
+      try {
+        await window.addDoc(window.collection(window.fbDb, 'artifacts', window.fbAppId, 'public', 'data', 'friend_requests'), {
+          fromUid: currentUser.uid,
+          fromName: uData.name,
+          toEmail: email,
+          status: 'pending',
+          timestamp: Date.now()
+        });
+        showToast("フレンド申請を送りました！", "success");
+        document.getElementById("friendEmailInput").value = "";
+      } catch(e) {
+        showToast("送信に失敗しました", "error");
+      }
+    }
+
+    // 3. 画面の描画（承認待ち）
+    function renderPending(docs) {
+      const list = document.getElementById("pendingFriendsList");
+      list.innerHTML = "";
+      if(docs.length === 0) {
+        document.getElementById("friendBadge").classList.add("hidden");
+        return;
+      }
+      document.getElementById("friendBadge").classList.remove("hidden");
+      
+      docs.forEach(d => {
+        const req = d.data();
+        list.innerHTML += `
+          <div class="flex justify-between items-center bg-white p-3 rounded-xl shadow-sm border border-pink-100">
+            <div>
+              <div class="text-[10px] text-pink-500 font-bold">申請が届いています！</div>
+              <div class="font-black text-slate-700">${req.fromName} さん</div>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="acceptFriend('${d.id}', '${req.fromUid}', '${req.fromName}')" class="bg-emerald-500 text-white px-3 py-1 rounded-lg text-xs font-bold shadow hover:bg-emerald-600">承認</button>
+              <button onclick="rejectFriend('${d.id}')" class="bg-slate-200 text-slate-600 px-3 py-1 rounded-lg text-xs font-bold shadow hover:bg-slate-300">拒否</button>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    // 4. 画面の描画（フレンド一覧）
+    function renderFriends(docs) {
+      const list = document.getElementById("acceptedFriendsList");
+      list.innerHTML = "";
+      if(docs.length === 0) {
+        list.innerHTML = '<div class="text-center text-xs text-slate-400 py-4">まだフレンドがいません</div>';
+        return;
+      }
+      
+      docs.forEach(d => {
+        const data = d.data();
+        // 相手のIDを見つける
+        const friendUid = data.users.find(u => u !== currentUser.uid);
+        const friendName = data.names[friendUid];
+        
+        list.innerHTML += `
+          <div onclick="openFriendChat('${friendUid}', '${friendName}')" class="flex justify-between items-center bg-white p-3 rounded-xl shadow-sm border border-blue-100 cursor-pointer hover:bg-blue-50 transition">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center text-lg shadow-inner">😎</div>
+              <div class="font-black text-slate-700">${friendName}</div>
+            </div>
+            <div class="text-blue-500 bg-blue-50 p-2 rounded-full"><i class="fa-solid fa-comment"></i></div>
+          </div>
+        `;
+      });
+    }
+
+    // 5. フレンド承認と拒否
+    async function acceptFriend(reqId, fromUid, fromName) {
+      // 2人のIDをアルファベット順にくっつけて、世界に1つのチャットルームIDを作る
+      const chatId = [currentUser.uid, fromUid].sort().join('_');
+      try {
+        await window.setDoc(window.doc(window.fbDb, 'artifacts', window.fbAppId, 'public', 'data', 'friendships', chatId), {
+          users: [currentUser.uid, fromUid],
+          names: { [currentUser.uid]: uData.name, [fromUid]: fromName },
+          timestamp: Date.now()
+        });
+        await window.deleteDoc(window.doc(window.fbDb, 'artifacts', window.fbAppId, 'public', 'data', 'friend_requests', reqId));
+        showToast("フレンドになりました！", "success");
+      } catch(e) { showToast("エラーが発生しました", "error"); }
+    }
+
+    async function rejectFriend(reqId) {
+      try {
+        await window.deleteDoc(window.doc(window.fbDb, 'artifacts', window.fbAppId, 'public', 'data', 'friend_requests', reqId));
+        showToast("申請を拒否しました", "info");
+      } catch(e) {}
+    }
+
+    // 6. 学校PC対策：手動更新機能
+    async function loadFriendsManual() {
+      document.getElementById("friendNetworkWarning").classList.add("hidden");
+      showToast("最新情報を読み込んでいます...", "info");
+      try {
+        const reqRef = window.collection(window.fbDb, 'artifacts', window.fbAppId, 'public', 'data', 'friend_requests');
+        const qPending = window.query(reqRef, window.where("toEmail", "==", currentUser.email), window.where("status", "==", "pending"));
+        const snapPending = await window.getDocs(qPending);
+        renderPending(snapPending.docs);
+
+        const friRef = window.collection(window.fbDb, 'artifacts', window.fbAppId, 'public', 'data', 'friendships');
+        const qFriends = window.query(friRef, window.where("users", "array-contains", currentUser.uid));
+        const snapFriends = await window.getDocs(qFriends);
+        renderFriends(snapFriends.docs);
+        
+        showToast("更新完了！", "success");
+      } catch(e) {
+        document.getElementById("friendNetworkWarning").classList.remove("hidden");
+        showToast("読み込み失敗。通信環境を確認してください。", "error");
+      }
+    }
+
+    // 7. 個人チャットルームを開く
+    function openFriendChat(friendUid, friendName) {
+       currentChatId = [currentUser.uid, friendUid].sort().join('_');
+       document.getElementById("chatFriendName").innerText = friendName;
+       openModal('modalFriendChat');
+       
+       if(unsubChat) unsubChat();
+       const msgRef = window.collection(window.fbDb, 'artifacts', window.fbAppId, 'public', 'data', 'friendships', currentChatId, 'messages');
+       const qMsg = window.query(msgRef, window.orderBy("timestamp", "asc"));
+
+       try {
+         unsubChat = window.onSnapshot(qMsg, (snap) => {
+           renderChatMessages(snap.docs);
+         }, (error) => { /* fallback handled by manual button */ });
+       } catch(e) { loadChatMessagesManual(); }
+    }
+
+    // 8. チャットメッセージの描画
+    function renderChatMessages(docs) {
+      const area = document.getElementById("friendChatMessageArea");
+      area.innerHTML = "";
+      if(docs.length === 0) {
+        area.innerHTML = '<div class="text-center text-xs text-slate-400 py-4 mt-10 bg-white/50 rounded-xl">メッセージを送って挨拶してみよう！</div>';
+        return;
+      }
+      
+      docs.forEach(d => {
+        const msg = d.data();
+        const isMe = msg.senderId === currentUser.uid;
+        
+        const div = document.createElement("div");
+        if(isMe) {
+          div.className = "chat-bubble-me text-sm";
+          div.innerText = msg.text;
+        } else {
+          div.className = "chat-bubble-ai text-sm"; // AIの吹き出しクラス（白）を流用
+          div.innerText = msg.text;
+        }
+        area.appendChild(div);
+      });
+      // 一番下までスクロール
+      area.scrollTop = area.scrollHeight;
+    }
+
+    // 9. チャットメッセージの送信
+    async function sendFriendMessage() {
+      const inp = document.getElementById("chatFriendInputText");
+      const text = inp.value.trim();
+      if(!text || !currentChatId) return;
+
+      try {
+        inp.value = ""; // 送信ボタンを押した瞬間に文字を消してサクサク感アップ！
+        await window.addDoc(window.collection(window.fbDb, 'artifacts', window.fbAppId, 'public', 'data', 'friendships', currentChatId, 'messages'), {
+          senderId: currentUser.uid,
+          text: text,
+          timestamp: Date.now()
+        });
+        
+        // 学校PCでonSnapshotが死んでいる場合のみ、手動で画面を更新させる
+        if(document.getElementById("friendNetworkWarning").classList.contains("hidden") === false) {
+           loadChatMessagesManual();
+        }
+      } catch(e) {
+        showToast("送信エラー。もう一度試してね。", "error");
+      }
+    }
+
+    // 10. チャットメッセージの手動読み込み（学校PC用）
+    async function loadChatMessagesManual() {
+      try {
+        const msgRef = window.collection(window.fbDb, 'artifacts', window.fbAppId, 'public', 'data', 'friendships', currentChatId, 'messages');
+        const qMsg = window.query(msgRef, window.orderBy("timestamp", "asc"));
+        const snap = await window.getDocs(qMsg);
+        renderChatMessages(snap.docs);
+      } catch(e) {
+        showToast("メッセージの読み込みに失敗しました", "error");
+      }
+    }
+
+    // ==========================================
+    // 【新規】対戦クイズ (Phase 4) のコアロジック
+    // ==========================================
+
+    // ランダムな6桁のルームIDを生成
+    function generateRoomId() {
+      return Math.random().toString(36).substring(2, 8).toUpperCase();
+    }
+
+    async function createMatchRoom() {
+      if (allQs.length < 10) return showToast("問題データが10問以上必要です", "error");
+      const roomId = generateRoomId();
+      // お互いが同じ問題を解くために、ここで10問を確定させる
+      const matchQuestions = [...allQs].sort(()=>0.5-Math.random()).slice(0,10);
+      
+      const roomData = {
+        roomId: roomId,
+        hostId: currentUser.uid, hostName: uData.name, hostAvatar: uData.avatar,
+        guestId: null, guestName: null, guestAvatar: null,
+        status: 'waiting', // waiting -> ready -> playing -> finished
+        hostReady: false, guestReady: false,
+        hostProgress: 0, guestProgress: 0,
+        hostScore: 0, guestScore: 0,
+        questions: matchQuestions,
+        createdAt: Date.now()
+      };
+
+      try {
+        await window.setDoc(window.doc(window.fbDb, 'artifacts', window.fbAppId, 'match_rooms', roomId), roomData);
+        matchState = { roomId: roomId, role: 'host', unsub: null };
+        
+        // 画面の表示をセット
+        document.getElementById("dispMatchRoomId").innerText = roomId;
+        document.getElementById("matchHostName").innerText = uData.name;
+        document.getElementById("matchHostAvatar").innerText = uData.avatar;
+        document.getElementById("matchGuestName").innerText = "待機中...";
+        document.getElementById("matchGuestAvatar").innerText = "❓";
+        document.getElementById("btnMatchReady").disabled = true;
+        document.getElementById("btnMatchReady").innerText = "相手を待っています...";
+        document.getElementById("btnMatchReady").classList.add("opacity-50");
+        
+        openModal('modalMatchRoom');
+        listenToMatchRoom(roomId); // 監視スタート！
+      } catch (e) {
+        showToast("ルームの作成に失敗しました", "error");
+      }
+    }
+
+    async function joinMatchRoom() {
+      const roomId = document.getElementById("matchRoomIdInput").value.trim().toUpperCase();
+      if (!roomId) return showToast("IDを入力してね", "warning");
+
+      try {
+        const ref = window.doc(window.fbDb, 'artifacts', window.fbAppId, 'match_rooms', roomId);
+        const snap = await window.getDoc(ref);
+        if (!snap.exists()) return showToast("ルームが見つかりません", "error");
+        
+        const data = snap.data();
+        if (data.status !== 'waiting' || data.guestId) return showToast("このルームは既に参加不可です", "error");
+
+        // ゲストとして情報を書き込む
+        await window.setDoc(ref, {
+          guestId: currentUser.uid, guestName: uData.name, guestAvatar: uData.avatar
+        }, { merge: true });
+
+        matchState = { roomId: roomId, role: 'guest', unsub: null };
+        closeModal('modalJoinMatch');
+        document.getElementById("dispMatchRoomId").innerText = roomId;
+        openModal('modalMatchRoom');
+        listenToMatchRoom(roomId); // 監視スタート！
+      } catch (e) {
+        showToast("参加エラー", "error");
+      }
+    }
+
+    // ★重要：学校PC対策（通信ブロック時の安全装置）
+    function listenToMatchRoom(roomId) {
+      if (matchState.unsub) matchState.unsub();
+      const ref = window.doc(window.fbDb, 'artifacts', window.fbAppId, 'match_rooms', roomId);
+      
+      try {
+        // onSnapshot でリアルタイム監視を試みる
+        matchState.unsub = window.onSnapshot(ref, (docSnap) => {
+          if (!docSnap.exists()) return;
+          handleMatchUpdate(docSnap.data());
+        }, (error) => {
+          // もし教育委員会のフィルタで弾かれたら、ここが実行される！
+          console.warn("Realtime blocked by school network:", error);
+          showToast("学校のネットワーク規制を検知しました。手動更新モードに切り替えます。", "warning");
+          // 手動更新ボタンを表示して、アプリがフリーズするのを防ぐ
+          document.getElementById("matchManualUpdateBtn").classList.remove("hidden");
+          document.getElementById("vsManualUpdateBtn").classList.remove("hidden");
+        });
+      } catch (e) {
+         showToast("通信設定エラー", "error");
+      }
+    }
+
+    // エラー検知時用の手動更新関数
+    async function manualMatchUpdate() {
+      if (!matchState.roomId) return;
+      try {
+        const snap = await window.getDoc(window.doc(window.fbDb, 'artifacts', window.fbAppId, 'match_rooms', matchState.roomId));
+        if (snap.exists()) handleMatchUpdate(snap.data());
+      } catch(e) {}
+    }
+
+    // 監視データを受け取って画面を動かす関数
+    function handleMatchUpdate(data) {
+      // --- 待機画面の更新 ---
+      document.getElementById("matchHostName").innerText = data.hostName;
+      document.getElementById("matchHostAvatar").innerText = data.hostAvatar;
+      if (data.guestId) {
+        document.getElementById("matchGuestName").innerText = data.guestName;
+        document.getElementById("matchGuestAvatar").innerText = data.guestAvatar;
+        
+        // 相手が来たら「準備完了」ボタンを解放
+        if (data.status === 'waiting') {
+          const btn = document.getElementById("btnMatchReady");
+          btn.disabled = false; btn.innerText = "準備完了！"; btn.classList.remove("opacity-50");
+        }
+      }
+
+      // 準備ステータスの色付け
+      const isHReady = data.hostReady; const isGReady = data.guestReady;
+      document.getElementById("matchHostStatus").innerText = isHReady ? "完了！" : "準備中...";
+      document.getElementById("matchHostStatus").className = isHReady ? "text-[10px] font-bold text-white bg-blue-500 px-2 py-1 rounded-full mt-1" : "text-[10px] font-bold text-slate-400 bg-slate-200 px-2 py-1 rounded-full mt-1";
+      if(data.guestId) {
+        document.getElementById("matchGuestStatus").innerText = isGReady ? "完了！" : "準備中...";
+        document.getElementById("matchGuestStatus").className = isGReady ? "text-[10px] font-bold text-white bg-blue-500 px-2 py-1 rounded-full mt-1" : "text-[10px] font-bold text-slate-400 bg-slate-200 px-2 py-1 rounded-full mt-1";
+      }
+
+      // 両方準備完了でカウントダウン開始！
+      if (data.status === 'ready' && !qState.active) {
+        startMatchCountdown(data.questions);
+      }
+
+      // --- プレイ中のプログレスバー更新 ---
+      if (data.status === 'playing' || data.status === 'finished') {
+        const myProg = matchState.role === 'host' ? data.hostProgress : data.guestProgress;
+        const oppProg = matchState.role === 'host' ? data.guestProgress : data.hostProgress;
+        
+        document.getElementById("vsMyBar").style.width = `${(myProg / 10) * 100}%`;
+        document.getElementById("vsMyQDisp").innerText = `${myProg}/10`;
+        document.getElementById("vsOppBar").style.width = `${(oppProg / 10) * 100}%`;
+        document.getElementById("vsOppQDisp").innerText = `${oppProg}/10`;
+      }
+
+      // --- リザルト処理 ---
+      if (data.status === 'finished') {
+        showMatchResult(data);
+      }
+    }
+
+    async function toggleMatchReady() {
+      const isHost = matchState.role === 'host';
+      const ref = window.doc(window.fbDb, 'artifacts', window.fbAppId, 'match_rooms', matchState.roomId);
+      
+      document.getElementById("btnMatchReady").innerText = "待機中...";
+      document.getElementById("btnMatchReady").disabled = true;
+
+      try {
+        // ① 自分が準備完了したことをFirebase（データベース）に書き込む
+        await window.setDoc(ref, isHost ? { hostReady: true } : { guestReady: true }, { merge: true });
+        
+        // ② ★バグ修正：ホスト・ゲスト問わず、両方の準備が完了したかここで必ずチェックする！
+        const snap = await window.getDoc(ref);
+        const d = snap.data();
+        
+        // 両方が準備完了（true）になっていて、まだ「waiting（待機中）」なら「ready（開始）」に進める
+        if (d.hostReady && d.guestReady && d.status === 'waiting') {
+          await window.setDoc(ref, { status: 'ready' }, { merge: true });
+        }
+      } catch (e) {
+        showToast("エラーが発生しました", "error");
+      }
+    }
+
+    function startMatchCountdown(questions) {
+      document.getElementById("btnMatchReady").classList.add("hidden");
+      document.getElementById("btnMatchLeave").classList.add("hidden");
+      const cdEl = document.getElementById("matchCountdown");
+      cdEl.classList.remove("hidden");
+      
+      let count = 3;
+      cdEl.innerText = count;
+      const timer = setInterval(async () => {
+        count--;
+        if (count > 0) {
+          cdEl.innerText = count;
+        } else if (count === 0) {
+          cdEl.innerText = "START!";
+        } else {
+          clearInterval(timer);
+          closeModal('modalMatchRoom');
+          // Hostがステータスを playing に切り替え
+          if (matchState.role === 'host') {
+             await window.setDoc(window.doc(window.fbDb, 'artifacts', window.fbAppId, 'match_rooms', matchState.roomId), { status: 'playing' }, { merge: true });
+          }
+          initMatchQuiz(questions);
+        }
+      }, 1000);
+    }
+
+    function initMatchQuiz(questions) {
+      qState.active = true; qState.isFinished = false; qState.list = questions; qState.idx = 0; qState.score = 0; qState.getExp = 0; qState.getGem = 0;
+      document.getElementById("qTimer").classList.add("hidden");
+      document.getElementById("vsProgressContainer").classList.remove("hidden");
+      switchTab('quiz');
+      renderQ();
+    }
+
+    async function updateMatchProgress(idx) {
+      if (!matchState.roomId) return;
+      const ref = window.doc(window.fbDb, 'artifacts', window.fbAppId, 'match_rooms', matchState.roomId);
+      const isHost = matchState.role === 'host';
+      try { await window.setDoc(ref, isHost ? { hostProgress: idx } : { guestProgress: idx }, { merge: true }); } catch (e) {}
+    }
+
+    async function finishMatch(score) {
+      // 10問目到達の進捗を送信
+      await updateMatchProgress(10);
+      
+      // 画面を「待機中」に切り替える
+      document.getElementById("qText").innerText = "🏁 ゴール！相手の終了を待っています...";
+      document.getElementById("qOptions").innerHTML = `<div class="flex justify-center p-8"><i class="fa-solid fa-spinner fa-spin text-4xl text-blue-500"></i></div>`;
+      document.getElementById("qFeedback").classList.add("hidden");
+      
+      const isHost = matchState.role === 'host';
+      const ref = window.doc(window.fbDb, 'artifacts', window.fbAppId, 'match_rooms', matchState.roomId);
+      
+      try {
+        // 自分のスコアと進捗を確実に10として保存する
+        await window.setDoc(ref, isHost ? { hostScore: score, hostProgress: 10 } : { guestScore: score, guestProgress: 10 }, { merge: true });
+        
+        // 相手も終わっているかチェック
+        const snap = await window.getDoc(ref);
+        const d = snap.data();
+        const oppProg = isHost ? d.guestProgress : d.hostProgress;
+        
+        // 相手も10問解き終わっていれば、最後に終わった人が「finished（終了）」の合図を出す
+        if (oppProg >= 10) {
+          await window.setDoc(ref, { status: 'finished' }, { merge: true });
+        }
+      } catch(e) {
+        console.error("対戦終了処理エラー", e);
+      }
+    }
+
+    function showMatchResult(data) {
+      // ★バグ修正：すでにリザルト画面（sec-result）に切り替わっている場合は、重複して処理しない
+      if (!document.getElementById("sec-result").classList.contains("hidden")) {
+         return; 
+      }
+
+      const isHost = matchState.role === 'host';
+      const myScore = isHost ? data.hostScore : data.guestScore;
+      const oppScore = isHost ? data.guestScore : data.hostScore;
+      const oppName = isHost ? data.guestName : data.hostName;
+
+      // リザルト画面に「勝敗」を追加
+      const resHeader = document.createElement("div");
+      resHeader.id = "vsResultHeader";
+      resHeader.className = "text-3xl font-black mb-4";
+      
+      if (myScore > oppScore) {
+        resHeader.innerHTML = `<span class="text-yellow-500"><i class="fa-solid fa-crown"></i> 勝利！</span><div class="text-sm text-slate-500 mt-2">${oppName}に勝ちました！</div>`;
+        uData.exp += 50; // 勝利ボーナス！
+      } else if (myScore < oppScore) {
+        resHeader.innerHTML = `<span class="text-blue-500"><i class="fa-solid fa-face-sad-tear"></i> 敗北...</span><div class="text-sm text-slate-500 mt-2">${oppName}の勝ち</div>`;
+      } else {
+        resHeader.innerHTML = `<span class="text-emerald-500"><i class="fa-solid fa-handshake"></i> 引き分け</span><div class="text-sm text-slate-500 mt-2">良い勝負でした！</div>`;
+      }
+
+      // 既存のリザルトの上に差し込む（古い対戦結果があれば消す）
+      const resultContainer = document.querySelector("#sec-result .glass-card");
+      const oldVsHeader = document.getElementById("vsResultHeader");
+      if(oldVsHeader) oldVsHeader.remove(); 
+      resultContainer.insertBefore(resHeader, resultContainer.firstChild);
+
+      // お掃除（プログレスバーを隠して、監視をストップ）
+      document.getElementById("vsProgressContainer").classList.add("hidden");
+      if (matchState.unsub) matchState.unsub();
+      matchState = { roomId: null, role: null, unsub: null };
+
+      switchTab('result');
+    }
+
+    async function leaveMatchRoom() {
+      if (matchState.unsub) matchState.unsub();
+      matchState = { roomId: null, role: null, unsub: null };
+      closeModal('modalMatchRoom');
+      showToast("ルームを退出しました", "info");
+    }
+
+    // --- 教科と単元の管理（分離版） ---
+    // 教科だけを追加する機能
+    async function addSubjectAdmin() {
+      const subj = document.getElementById("admNewSubj").value.trim();
+      if (!subj) return showToast("教科名を入力してください", "warning");
+      
+      // 空の大単元・小単元を持たせて教科として登録
+      explicitUnits.push({ subject: subj, largeUnit: "", smallUnit: "" });
+      await saveSystemSettingsAdmin();
+      
+      document.getElementById("admNewSubj").value = "";
+      renderAdminUnitList();
+      showToast(`${subj} を追加しました！`, "success");
+    }
+
+    // 教科・単元リストの描画（セレクトボックスも更新）
+    function renderAdminUnitList() {
+      const list = document.getElementById("adminUnitList");
+      const subjSelect = document.getElementById("admUnitSubj");
+      if (!list || !subjSelect) return;
+      
+      list.innerHTML = "";
+      subjSelect.innerHTML = '<option value="">教科を選択</option>';
+      
+      // 教科の重複を省いてセレクトボックスを作成
+      const subjects = [...new Set(explicitUnits.map(u => u.subject))];
+      subjects.forEach(s => {
+        if (s) subjSelect.innerHTML += `<option value="${s}">${s}</option>`;
+      });
+
+      // リストの描画
+      explicitUnits.forEach((u, i) => {
+        const div = document.createElement("div");
+        div.className = "flex justify-between items-center bg-white p-2 rounded shadow-sm border";
+        div.innerHTML = `
+          <div><span class="font-bold text-blue-600">${u.subject}</span> 
+          ${u.largeUnit ? ` > ${u.largeUnit}` : ' (教科のみ)'}
+          ${u.smallUnit ? ` > ${u.smallUnit}` : ''}</div>
+          <button onclick="deleteUnitAdmin(${i})" class="text-red-500 hover:text-red-700 bg-red-50 px-2 py-1 rounded"><i class="fa-solid fa-trash"></i></button>
+        `;
+        list.appendChild(div);
+      });
+      // 学習タブのドロップダウンも更新しておく
+      if (typeof buildStudyDropdowns === "function") buildStudyDropdowns();
+    }
+
+    // 管理者設定の保存
+    async function saveSystemSettingsAdmin() {
+      try {
+        await window.setDoc(window.doc(window.fbDb, 'artifacts', window.fbAppId, 'public', 'data', 'settings', 'global'), {
+          units: explicitUnits
+        }, { merge: true });
+      } catch(e) { console.error("システム設定保存エラー", e); }
+    }
+
+    function deleteUnitAdmin(idx) {
+      if(!confirm("本当に削除しますか？")) return;
+      explicitUnits.splice(idx, 1);
+      saveSystemSettingsAdmin().then(() => renderAdminUnitList());
+    }
+
+    // --- Badge System ---
+    const BADGE_DEFS = [
+      { id: 'streak7', icon: '🔥', name: '7日連続', condition: () => uData.streak >= 7, reqText: '連続7日' },
+      { id: 'streak30', icon: '☄️', name: '30日連続', condition: () => uData.streak >= 30, reqText: '連続30日' },
+      { id: 'streak100', icon: '🌋', name: '100日連続', condition: () => uData.streak >= 100, reqText: '連続100日' },
+      { id: 'lv10', icon: '🌱', name: '見習い', condition: () => uData.level >= 10, reqText: 'Lv.10' },
+      { id: 'lv20', icon: '🌿', name: '一人前', condition: () => uData.level >= 20, reqText: 'Lv.20' },
+      { id: 'lv50', icon: '🌳', name: '達人', condition: () => uData.level >= 50, reqText: 'Lv.50' },
+      { id: 'lv100', icon: '👑', name: 'マスター', condition: () => uData.level >= 100, reqText: 'Lv.100' },
+      { id: 'lv200', icon: '🌌', name: '神', condition: () => uData.level >= 200, reqText: 'Lv.200' },
+      { id: 'vs1', icon: '⚔️', name: '初勝利', condition: () => uData.vsWins >= 1, reqText: '対戦勝利1回' },
+      { id: 'ans100', icon: '🥉', name: '努力家', condition: () => uData.totalCorrect >= 100, reqText: '正解100問' },
+      { id: 'ans200', icon: '🥈', name: '秀才', condition: () => uData.totalCorrect >= 200, reqText: '正解200問' },
+      { id: 'ans500', icon: '🥇', name: '天才', condition: () => uData.totalCorrect >= 500, reqText: '正解500問' },
+      { id: 'ans1000', icon: '🏆', name: 'レジェンド', condition: () => uData.totalCorrect >= 1000, reqText: '正解1000問' }
+    ];
+
+    function checkBadges() {
+      let gotNew = false;
+      BADGE_DEFS.forEach(b => {
+        if (!uData.unlockedBadges.includes(b.id) && b.condition()) {
+          uData.unlockedBadges.push(b.id);
+          showToast(`新しいバッジ「${b.name}」を獲得！`, "success");
+          gotNew = true;
+        }
+      });
+      if(gotNew) saveUserData();
+    }
+
+    function renderBadges() {
+      const container = document.getElementById("badgeListContainer");
+      container.innerHTML = "";
+      BADGE_DEFS.forEach(b => {
+        const isUnlocked = uData.unlockedBadges.includes(b.id);
+        const card = document.createElement("div");
+        card.className = `p-3 rounded-xl border flex flex-col items-center justify-center text-center transition ${isUnlocked ? 'bg-amber-50 border-amber-200 shadow-sm cursor-pointer hover:bg-amber-100' : 'bg-slate-50 border-slate-200 opacity-60 grayscale'}`;
+        
+        if (isUnlocked) {
+          card.onclick = () => {
+            uData.avatar = b.icon;
+            saveUserData();
+            updateHomeUI();
+            showToast("プロフィール画像を変更しました！", "success");
+          };
+        }
+
+        card.innerHTML = `
+          <div class="text-3xl mb-1">${b.icon}</div>
+          <div class="text-xs font-black ${isUnlocked ? 'text-amber-800' : 'text-slate-500'}">${isUnlocked ? b.name : '???'}</div>
+          <div class="text-[10px] text-slate-400 mt-1">${b.reqText}</div>
+        `;
+        container.appendChild(card);
+      });
+    }
+  </script>
+</body>
+</html>
