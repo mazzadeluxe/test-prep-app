@@ -518,6 +518,9 @@
       <div class="bg-slate-100 rounded-xl p-3 mb-4 relative">
         <p class="text-[10px] font-bold text-slate-500 mb-1">ルームID (友達に教えよう！)</p>
         <p id="dispMatchRoomId" class="text-3xl font-black text-slate-800 tracking-widest uppercase">---</p>
+        <button onclick="copyMatchInviteLink()" class="mt-2 bg-purple-600 text-white px-4 py-1.5 rounded-full text-xs font-bold shadow hover:bg-purple-700 transition inline-flex items-center gap-1">
+          <i class="fa-solid fa-link"></i> チャット用の招待文をコピー
+        </button>
         <!-- 【学校PC対策】エラー時用の手動更新ボタン -->
         <button id="matchManualUpdateBtn" onclick="manualMatchUpdate()" class="hidden absolute top-2 right-2 bg-purple-200 text-purple-700 px-2 py-1 rounded text-[10px] font-bold shadow-sm"><i class="fa-solid fa-rotate-right"></i> 更新</button>
       </div>
@@ -596,6 +599,46 @@
     </div>
   </div>
 
+  <!-- 【新規】フレンドステータス閲覧 モーダル -->
+  <div id="modalFriendProfile" class="hidden fixed inset-0 bg-slate-900/80 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-6 w-full max-w-md shadow-xl max-h-[85vh] overflow-y-auto custom-scrollbar relative">
+      <button onclick="closeModal('modalFriendProfile')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 text-xl"><i class="fa-solid fa-xmark"></i></button>
+      
+      <!-- 相手の基本プロフィール -->
+      <div class="flex items-center gap-4 mb-5 border-b pb-4">
+        <div id="fpAvatar" class="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center text-3xl shadow-inner border-2 border-blue-200 overflow-hidden">😎</div>
+        <div>
+          <h3 id="fpName" class="font-black text-xl text-slate-800">フレンド名</h3>
+          <p class="text-sm font-bold text-blue-600">Lv.<span id="fpLevel">1</span></p>
+        </div>
+      </div>
+
+      <!-- 数値ステータス -->
+      <div class="grid grid-cols-3 gap-2 text-center mb-5">
+        <div class="bg-orange-50 p-3 rounded-2xl border border-orange-100">
+          <div class="text-[10px] font-bold text-orange-600">連続学習</div>
+          <div class="text-lg font-black text-orange-500"><i class="fa-solid fa-fire"></i> <span id="fpStreak">0</span>日</div>
+        </div>
+        <div class="bg-blue-50 p-3 rounded-2xl border border-blue-100">
+          <div class="text-[10px] font-bold text-blue-600">今週のEXP</div>
+          <div class="text-lg font-black text-blue-600"><span id="fpWeekExp">0</span></div>
+        </div>
+        <div class="bg-emerald-50 p-3 rounded-2xl border border-emerald-100">
+          <div class="text-[10px] font-bold text-emerald-600">総正解数</div>
+          <div class="text-lg font-black text-emerald-600"><span id="fpCorrect">0</span>問</div>
+        </div>
+      </div>
+
+      <!-- 大単元別達成度 -->
+      <div>
+        <h4 class="font-black text-sm mb-3 text-slate-700"><i class="fa-solid fa-chart-pie text-emerald-500"></i> 大単元別達成度</h4>
+        <div id="fpUnitProgress" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <!-- JSで円グラフを描画 -->
+        </div>
+      </div>
+    </div>
+  </div>
+  
   <!-- 【新規】AI記述特訓 モーダル -->
   <div id="modalWritingTrain" class="hidden fixed inset-0 bg-slate-900/80 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl p-6 w-full max-w-lg shadow-xl max-h-[90vh] overflow-y-auto custom-scrollbar relative">
@@ -1007,7 +1050,8 @@
           await loadUserData(u.uid);
           await loadQuestions();
           setupAdminUI(); updateHomeUI();
-          startFriendListeners(); // ← ここを追加！
+          startFriendListeners();
+          checkInviteUrl();
         } else {
           currentUser = null;
           document.getElementById("authScreen").classList.remove("hidden");
@@ -2042,7 +2086,7 @@ function saveApiKey() {
       });
     }
 
-    // 4. 画面の描画（フレンド一覧）
+    // 4. 画面の描画（フレンド一覧）※書き換え
     function renderFriends(docs) {
       const list = document.getElementById("acceptedFriendsList");
       list.innerHTML = "";
@@ -2053,22 +2097,91 @@ function saveApiKey() {
       
       docs.forEach(d => {
         const data = d.data();
-        // 相手のIDを見つける
         const friendUid = data.users.find(u => u !== currentUser.uid);
         const friendName = data.names[friendUid];
         
         list.innerHTML += `
-          <div onclick="openFriendChat('${friendUid}', '${friendName}')" class="flex justify-between items-center bg-white p-3 rounded-xl shadow-sm border border-blue-100 cursor-pointer hover:bg-blue-50 transition">
-            <div class="flex items-center gap-3">
+          <div class="flex justify-between items-center bg-white p-3 rounded-xl shadow-sm border border-blue-100">
+            <div onclick="openFriendProfile('${friendUid}', '${friendName}')" class="flex items-center gap-3 flex-1 cursor-pointer hover:opacity-75 transition">
               <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center text-lg shadow-inner">😎</div>
-              <div class="font-black text-slate-700">${friendName}</div>
+              <div>
+                <div class="font-black text-slate-700">${friendName}</div>
+                <div class="text-[10px] text-blue-500 font-bold">タップして進捗を見る</div>
+              </div>
             </div>
-            <div class="text-blue-500 bg-blue-50 p-2 rounded-full"><i class="fa-solid fa-comment"></i></div>
+            <div class="flex gap-2">
+              <button onclick="openFriendProfile('${friendUid}', '${friendName}')" class="text-emerald-600 bg-emerald-50 p-2.5 rounded-full hover:bg-emerald-100 transition" title="進捗を見る">
+                <i class="fa-solid fa-chart-simple"></i>
+              </button>
+              <button onclick="openFriendChat('${friendUid}', '${friendName}')" class="text-blue-600 bg-blue-50 p-2.5 rounded-full hover:bg-blue-100 transition" title="チャット">
+                <i class="fa-solid fa-comment"></i>
+              </button>
+            </div>
           </div>
         `;
       });
     }
 
+    // 【新規追加】フレンドのステータスを取得して表示する関数
+    async function openFriendProfile(friendUid, friendName) {
+      document.getElementById("fpName").innerText = friendName;
+      document.getElementById("fpUnitProgress").innerHTML = '<div class="text-xs text-slate-400 col-span-full text-center py-4">読み込み中...</div>';
+      openModal('modalFriendProfile');
+
+      try {
+        const snap = await window.getDoc(window.doc(window.fbDb, 'artifacts', window.fbAppId, 'users', friendUid, 'profile', 'data'));
+        if (!snap.exists()) {
+          document.getElementById("fpUnitProgress").innerHTML = '<div class="text-xs text-red-400 col-span-full text-center">データが見つかりません</div>';
+          return;
+        }
+        
+        const fData = snap.data();
+        const lvlInfo = getLevelInfo(fData.exp || 0);
+        
+        // アイコン表示（画像URLと絵文字の両対応）
+        const avatarEl = document.getElementById("fpAvatar");
+        if (fData.avatar && (fData.avatar.startsWith('http') || fData.avatar.startsWith('data:image'))) {
+          avatarEl.innerHTML = `<img src="${fData.avatar}" class="w-full h-full object-cover">`;
+        } else {
+          avatarEl.innerHTML = fData.avatar || "😎";
+        }
+
+        document.getElementById("fpLevel").innerText = lvlInfo.level;
+        document.getElementById("fpStreak").innerText = fData.streak || 0;
+        document.getElementById("fpWeekExp").innerText = fData.weekExp || 0;
+        document.getElementById("fpCorrect").innerText = fData.totalCorrect || 0;
+
+        // 大単元別達成度の計算と描画
+        const container = document.getElementById("fpUnitProgress");
+        if (allQs.length === 0) {
+          container.innerHTML = '<div class="text-xs text-slate-400 col-span-full">問題データがありません</div>';
+          return;
+        }
+
+        const unitTotals = {};
+        allQs.forEach(q => { const lu = q.hierarchy.largeUnit; unitTotals[lu] = (unitTotals[lu] || 0) + 1; });
+        
+        container.innerHTML = "";
+        const fReviews = fData.reviews || {};
+        for (const [unit, total] of Object.entries(unitTotals)) {
+          let correctCount = 0;
+          allQs.filter(q => q.hierarchy.largeUnit === unit).forEach(q => {
+            if (fReviews[q.id] && fReviews[q.id].int > 1) correctCount++;
+          });
+          const pct = Math.min(100, Math.round((correctCount / total) * 100)) || 0;
+          container.innerHTML += `
+            <div class="flex flex-col items-center bg-slate-50 p-3 rounded-xl border border-slate-100 shadow-sm">
+              <div class="pie-chart w-14 h-14 mb-2 shadow-inner" style="background: conic-gradient(#34d399 0% ${pct}%, #e2e8f0 ${pct}% 100%);">
+                <span class="pie-chart-text text-[10px]">${pct}%</span>
+              </div>
+              <span class="text-[10px] font-bold text-slate-600 truncate w-full text-center">${unit}</span>
+            </div>`;
+        }
+      } catch (e) {
+        console.error(e);
+        showToast("フレンドの進捗取得に失敗しました（権限を確認してください）", "error");
+      }
+    }
     // 5. フレンド承認と拒否
     async function acceptFriend(reqId, fromUid, fromName) {
       // 2人のIDをアルファベット順にくっつけて、世界に1つのチャットルームIDを作る
@@ -2601,6 +2714,37 @@ function saveApiKey() {
         `;
         container.appendChild(card);
       });
+    }
+
+    // --- 招待URLのコピーと自動参加処理 ---
+    function copyMatchInviteLink() {
+      if (!matchState.roomId) return;
+      // 現在のURLに ?room=ルームID をくっつける
+      const baseUrl = window.location.origin + window.location.pathname;
+      const inviteUrl = `${baseUrl}?room=${matchState.roomId}`;
+      
+      // チャットにそのまま貼り付けやすい文章を作成
+      const shareText = `🔥中3ナビで対戦クイズしよう！\n下のリンクから参加してね（ID: ${matchState.roomId}）\n${inviteUrl}`;
+      
+      navigator.clipboard.writeText(shareText).then(() => {
+        showToast("招待リンクをコピーしました！チャットに貼り付けてね", "success");
+      }).catch(() => {
+        showToast("コピーに失敗しました。IDを直接伝えてね", "error");
+      });
+    }
+
+    function checkInviteUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const roomParam = params.get('room');
+      if (roomParam) {
+        // リロード時に何度も入室しないよう、URLから ?room=... を消しておく
+        window.history.replaceState({}, document.title, window.location.pathname);
+        
+        // 参加モーダルの入力欄にIDを入れて、そのまま参加処理を実行
+        document.getElementById("matchRoomIdInput").value = roomParam.toUpperCase();
+        showToast(`招待リンクからルーム(${roomParam})に参加します...`, "info");
+        joinMatchRoom();
+      }
     }
   </script>
 </body>
