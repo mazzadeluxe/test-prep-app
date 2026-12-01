@@ -579,7 +579,11 @@
     <div class="bg-[#f0f2f5] rounded-3xl w-full max-w-md shadow-xl h-[80vh] flex flex-col relative overflow-hidden">
       <!-- Chat Header -->
       <div class="bg-blue-600 text-white p-4 flex justify-between items-center z-10 shadow-md">
-        <h3 class="font-black text-lg"><i class="fa-solid fa-user"></i> <span id="chatFriendName">フレンド</span></h3>
+        <div class="flex flex-col">
+          <h3 class="font-black text-lg leading-tight"><i class="fa-solid fa-user"></i> <span id="chatFriendName">フレンド</span></h3>
+          <!-- 【新規追加】最終ログイン表示 -->
+          <span id="chatFriendLastLogin" class="text-[10px] text-blue-200 font-bold mt-0.5">最終ログイン: 取得中...</span>
+        </div>
         <div class="flex gap-3 items-center">
           <button onclick="loadChatMessagesManual()" class="bg-white/20 px-2 py-1 rounded-lg text-xs font-bold shadow-sm hover:bg-white/30"><i class="fa-solid fa-rotate-right"></i> 更新</button>
           <button onclick="closeModal('modalFriendChat'); if(unsubChat) unsubChat();" class="text-white hover:text-blue-200 text-2xl leading-none"><i class="fa-solid fa-xmark"></i></button>
@@ -607,12 +611,13 @@
       <!-- 相手の基本プロフィール -->
       <div class="flex items-center gap-4 mb-5 border-b pb-4">
         <div id="fpAvatar" class="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center text-3xl shadow-inner border-2 border-blue-200 overflow-hidden">😎</div>
-        <div>
+        <div class="flex-1">
           <h3 id="fpName" class="font-black text-xl text-slate-800">フレンド名</h3>
           <p class="text-sm font-bold text-blue-600">Lv.<span id="fpLevel">1</span></p>
+          <!-- 【新規追加】最終ログイン表示 -->
+          <p id="fpLastLogin" class="text-[10px] font-bold text-slate-400 mt-1"><i class="fa-solid fa-clock"></i> 最終ログイン: --</p>
         </div>
       </div>
-
       <!-- 数値ステータス -->
       <div class="grid grid-cols-3 gap-2 text-center mb-5">
         <div class="bg-orange-50 p-3 rounded-2xl border border-orange-100">
@@ -867,6 +872,17 @@
             <textarea id="aiDevPrompt" rows="2" class="w-full p-2 border border-slate-600 bg-slate-800 rounded-xl text-xs mb-2"></textarea>
             <button onclick="generateAndRunCode()" id="btnAiDev" class="w-full bg-red-600 text-white py-2 rounded-xl font-bold text-xs shadow">コード生成＆実行</button>
             <div id="aiDevResult" class="text-[10px] bg-black p-2 rounded text-green-400 font-mono hidden mt-2"></div>
+          </div>
+          <!-- 【新規追加】5. 全会話監視 (管理者専用) -->
+          <div class="bg-red-50 p-4 rounded-xl border border-red-200 mt-4">
+            <div class="flex justify-between items-center mb-2">
+              <h4 class="font-bold text-red-800"><i class="fa-solid fa-eye"></i> 5. 全ユーザーの会話監視</h4>
+              <button onclick="loadAdminAllChats()" class="text-[10px] bg-red-200 text-red-800 px-3 py-1 rounded shadow-sm hover:bg-red-300 font-bold transition"><i class="fa-solid fa-rotate-right"></i> 更新</button>
+            </div>
+            <p class="text-[10px] text-red-600 mb-2 font-bold">※生徒間のトラブル防止のための監視機能です。</p>
+            <div id="adminAllChatsList" class="space-y-2 max-h-60 overflow-y-auto custom-scrollbar p-2 bg-white rounded-xl border border-red-100">
+              <div class="text-center text-[10px] text-slate-400 py-4">「更新」ボタンを押して会話を取得してください</div>
+            </div>
           </div>
         </div>
       </div>
@@ -2744,6 +2760,176 @@ function saveApiKey() {
         document.getElementById("matchRoomIdInput").value = roomParam.toUpperCase();
         showToast(`招待リンクからルーム(${roomParam})に参加します...`, "info");
         joinMatchRoom();
+      }
+    }
+
+    // ==========================================
+    // 【新規】機能アップデート用ロジック（Phase 5）
+    // ==========================================
+
+    // --- 1. 最終ログイン時間の記録とフォーマット ---
+    
+    // ユーザーデータロード時に最終ログイン時間を更新するように既存処理を拡張
+    const originalLoadUserData = loadUserData;
+    loadUserData = async function(uid) {
+      await originalLoadUserData(uid);
+      uData.lastActive = Date.now(); // アプリを開いた時間を記録
+      saveUserData(uid);
+    };
+
+    // 時間を「◯分前」に変換する関数
+    function formatTimeAgo(timestamp) {
+      if (!timestamp) return "不明";
+      const diffMin = Math.floor((Date.now() - timestamp) / 60000);
+      if (diffMin < 1) return "オンライン 🟢";
+      if (diffMin < 60) return `${diffMin}分前`;
+      if (diffMin < 1440) return `${Math.floor(diffMin / 60)}時間前`;
+      return `${Math.floor(diffMin / 1440)}日前`;
+    }
+
+    // --- 2. URL自動リンク化 ＆ OGPプレビュー処理 ---
+    
+    // テキストからURLを検知して <a> タグに変換する関数
+    function formatMessageWithURL(text) {
+      const urlRegex = /(https?:\/\/[^\s]+)/g;
+      let hasUrl = false;
+      let firstUrl = null;
+      const htmlText = text.replace(urlRegex, (url) => {
+        hasUrl = true;
+        if (!firstUrl) firstUrl = url;
+        return `<a href="${url}" target="_blank" class="text-blue-500 underline break-all">${url}</a>`;
+      });
+      return { htmlText, hasUrl, firstUrl };
+    }
+
+    // 外部の無料API(Microlink)を使ってOGP情報を取得し描画する関数
+    async function fetchAndRenderOGP(url, containerId) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      try {
+        const res = await fetch(`https://api.microlink.io?url=${encodeURIComponent(url)}`);
+        const data = await res.json();
+        if (data.status === 'success' && data.data) {
+          const d = data.data;
+          container.innerHTML = `
+            <a href="${url}" target="_blank" class="mt-2 flex flex-col border rounded-xl overflow-hidden bg-white shadow-sm hover:shadow transition no-underline text-slate-800">
+              ${d.image?.url ? `<img src="${d.image.url}" class="h-32 object-cover w-full border-b">` : ''}
+              <div class="p-3">
+                <div class="font-bold text-xs truncate mb-1">${d.title || 'リンク'}</div>
+                <div class="text-[10px] text-slate-500 line-clamp-2">${d.description || ''}</div>
+                <div class="text-[9px] text-slate-400 mt-2 truncate"><i class="fa-solid fa-link"></i> ${d.publisher || new URL(url).hostname}</div>
+              </div>
+            </a>
+          `;
+        }
+      } catch (e) {
+        // OGP取得に失敗した場合はシンプルなリンクボタンを表示
+        container.innerHTML = `<a href="${url}" target="_blank" class="mt-2 block p-3 border rounded-xl bg-slate-50 text-xs text-blue-500 truncate hover:bg-slate-100"><i class="fa-solid fa-arrow-up-right-from-square"></i> ${url}</a>`;
+      }
+    }
+
+    // ★ チャットメッセージを描画する際、テキスト部分をこのように処理します（実装例）
+    // （実際のチャット描画関数内の innerHTML に代入する部分を以下のようにラップしてください）
+    function renderChatBubbleEx(msgData, isMe) {
+      const { htmlText, hasUrl, firstUrl } = formatMessageWithURL(msgData.text);
+      let content = `<div class="text-sm whitespace-pre-wrap">${htmlText}</div>`;
+      
+      if (hasUrl) {
+        const ogpId = `ogp-${Date.now()}-${Math.floor(Math.random()*1000)}`;
+        content += `<div id="${ogpId}" class="w-full max-w-[240px]"></div>`;
+        fetchAndRenderOGP(firstUrl, ogpId); // 裏側でOGP情報を取得
+      }
+      return content;
+    }
+
+
+    // --- 3. 管理者向け：全会話のモニタリング機能 ---
+    
+    // 全チャットルームを取得する
+    async function loadAdminAllChats() {
+      const listContainer = document.getElementById("adminAllChatsList");
+      listContainer.innerHTML = `<div class="text-center text-xs text-slate-500 py-4"><i class="fa-solid fa-spinner fa-spin"></i> 読み込み中...</div>`;
+      
+      try {
+        // Firebaseから chats コレクションを取得（データベース構造に合わせて修正してください）
+        const chatSnap = await window.getDocs(window.collection(window.fbDb, 'artifacts', window.fbAppId, 'chats'));
+        
+        if(chatSnap.empty) {
+          listContainer.innerHTML = `<div class="text-center text-[10px] text-slate-400 py-4">会話データがありません</div>`;
+          return;
+        }
+
+        listContainer.innerHTML = "";
+        
+        chatSnap.forEach(docSnap => {
+          const chatData = docSnap.data();
+          const chatId = docSnap.id;
+          // チャット参加者の名前を配列で持っていると仮定（例: ["Aさん", "Bさん"]）
+          const memberNames = chatData.memberNames || ["不明", "不明"];
+          
+          // 「誰と誰の会話」バー (アコーディオンのヘッダー)
+          const bar = document.createElement("div");
+          bar.className = "bg-slate-50 border rounded-xl overflow-hidden mb-2";
+          bar.innerHTML = `
+            <div onclick="toggleAdminChatAccordion('${chatId}')" class="p-3 flex justify-between items-center cursor-pointer hover:bg-slate-100 transition">
+              <span class="font-bold text-xs text-slate-700"><i class="fa-solid fa-comments text-blue-400 mr-1"></i> ${memberNames[0]} と ${memberNames[1]} の会話</span>
+              <i class="fa-solid fa-chevron-down text-slate-400 text-xs transition-transform" id="icon-${chatId}"></i>
+            </div>
+            <div id="content-${chatId}" class="hidden p-3 border-t bg-white max-h-60 overflow-y-auto space-y-2 text-[10px]">
+              <div class="text-center text-slate-400"><button onclick="loadAdminChatMessages('${chatId}')" class="bg-slate-200 px-3 py-1 rounded-full font-bold text-slate-600">メッセージを読み込む</button></div>
+            </div>
+          `;
+          listContainer.appendChild(bar);
+        });
+      } catch (error) {
+        listContainer.innerHTML = `<div class="text-center text-[10px] text-red-500 py-4">エラーが発生しました</div>`;
+        console.error(error);
+      }
+    }
+
+    // アコーディオンの開閉アニメーション
+    window.toggleAdminChatAccordion = function(chatId) {
+      const content = document.getElementById(`content-${chatId}`);
+      const icon = document.getElementById(`icon-${chatId}`);
+      content.classList.toggle("hidden");
+      icon.style.transform = content.classList.contains("hidden") ? "rotate(0deg)" : "rotate(180deg)";
+    }
+
+    // 会話の中身を取得する
+    window.loadAdminChatMessages = async function(chatId) {
+      const content = document.getElementById(`content-${chatId}`);
+      content.innerHTML = `<div class="text-center text-slate-400"><i class="fa-solid fa-spinner fa-spin"></i> 取得中...</div>`;
+      
+      try {
+        const msgQuery = window.query(
+          window.collection(window.fbDb, 'artifacts', window.fbAppId, 'chats', chatId, 'messages'),
+          window.orderBy('createdAt', 'asc')
+        );
+        const msgSnap = await window.getDocs(msgQuery);
+        
+        content.innerHTML = "";
+        if(msgSnap.empty) {
+          content.innerHTML = `<div class="text-center text-slate-400">メッセージはありません</div>`;
+          return;
+        }
+
+        msgSnap.forEach(mSnap => {
+          const m = mSnap.data();
+          const d = m.createdAt ? new Date(m.createdAt.toDate()) : new Date();
+          const timeStr = `${d.getMonth()+1}/${d.getDate()} ${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}`;
+          
+          content.innerHTML += `
+            <div class="mb-2 border-b pb-1 border-slate-100">
+              <div class="flex justify-between items-baseline mb-1">
+                <span class="font-bold text-blue-600">${m.senderName || '不明'}</span>
+                <span class="text-[9px] text-slate-400">${timeStr}</span>
+              </div>
+              <div class="text-slate-700 whitespace-pre-wrap break-all">${m.text || ''}</div>
+            </div>
+          `;
+        });
+      } catch(e) {
+        content.innerHTML = `<div class="text-red-500">取得失敗</div>`;
       }
     }
   </script>
